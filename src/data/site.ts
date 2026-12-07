@@ -46,4 +46,6 @@ export const PAGES: {
   { name: "dock", href: "/dock/", aliases: ["desk", "stack", "uses", "apps", "tools", "setup"], blurb: "The stuff I actually use" },
   { name: "photos", href: "/photos/", aliases: ["photo", "photography", "pictures", "gallery", "camera", "shots"], blurb: "Shot on iPhone, edited on iPhone & Mac" },
   { name: "say hi", href: "/say-hi/", aliases: ["elsewhere", "links", "contact", "email", "socials"], blurb: "Email, book a call, or find me elsewhere" },
+  { name: "bees", href: "/bees/", aliases: ["bee", "hive", "honey", "comb", "meadow"], blurb: "A hive to keep, by the jar" },
+  { name: "bonsai", href: "/bonsai/", aliases: ["tree", "garden", "plant", "plants", "zen"], blurb: "A tree to water, clip and watch bloom" },
 ];

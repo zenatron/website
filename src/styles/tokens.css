@@ -44,6 +44,9 @@
   --c-hue-rose:   #A93A72;
   --c-hue-teal:   #1C6F7A;
 
+  /* Honey, for the hive: golden rather than the burnt orange above. */
+  --c-hue-gold:   #A87410;
+
   /* Soft tints behind highlighted words and pills */
   --c-tint-accent: #DDEBFB;
   --c-tint-link:   #DDEBFB;
@@ -83,6 +86,7 @@
   --c-hue-ember:  #F2906D;
   --c-hue-rose:   #F493C2;
   --c-hue-teal:   #7AD4DD;
+  --c-hue-gold:   #F5C451;
 
   --c-tint-accent: #16263A;
   --c-tint-link:   #16263A;
@@ -124,6 +128,7 @@
     --c-hue-ember:  #F2906D;
     --c-hue-rose:   #F493C2;
     --c-hue-teal:   #7AD4DD;
+    --c-hue-gold:   #F5C451;
 
     --c-tint-accent: #16263A;
     --c-tint-link:   #16263A;
