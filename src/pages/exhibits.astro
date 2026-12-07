@@ -204,7 +204,7 @@ import { EXHIBITS } from "@/data/exhibits";
     font-size: 12px;
     letter-spacing: 0.02em;
     color: var(--h);
-    opacity: 0.85;
+    opacity: calc(1 - (1 - 0.85) * var(--fade));
   }
   .blurb {
     margin: 0.5rem 0 0;

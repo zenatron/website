@@ -66,6 +66,13 @@ export class Field {
   private ctx: CanvasRenderingContext2D;
   private ground = document.createElement("canvas");
   private colors: string[] = [];
+  /**
+   * On paper a cell's light becomes ink, and dim ink doesn't sink away the
+   * way dim light does on a dark ground: half-lit structure turns into
+   * heavy grey. So on a light theme plain cells fade off faster and the
+   * hues are pushed up, which keeps colour as what the eye goes to.
+   */
+  private paper = false;
   private v = new Float32Array(0);
   private tone = new Uint8Array(0);
   private layer = new Uint8Array(0);
@@ -86,6 +93,12 @@ export class Field {
     this.canvas = root.querySelector("canvas")!;
     this.ctx = this.canvas.getContext("2d")!;
     this.readColors();
+    // The stats and log fill in after the first frame; keep clear of them as
+    // they grow, not only of the size they had at layout.
+    const avoid = new ResizeObserver(() => {
+      if (this.blocked.length) this.measureAvoid();
+    });
+    root.querySelectorAll("[data-avoid]").forEach((el) => avoid.observe(el));
   }
 
   /** Fit the root at a pitch: px from one cell to the next. */
@@ -147,6 +160,7 @@ export class Field {
 
   readColors() {
     const s = getComputedStyle(document.documentElement);
+    this.paper = s.colorScheme.trim() !== "dark";
     this.colors = TONES.map((t) =>
       s.getPropertyValue(t === "fg" ? "--c-text" : `--c-hue-${t}`).trim()
     );
@@ -199,8 +213,14 @@ export class Field {
     for (const k of this.touched) {
       const i = k % this.cols,
         j = (k / this.cols) | 0;
-      ctx.globalAlpha = this.v[k];
-      ctx.fillStyle = this.colors[this.tone[k]];
+      const t = this.tone[k],
+        v = this.v[k];
+      ctx.globalAlpha = !this.paper
+        ? v
+        : t === 0
+          ? v * v * 0.85
+          : Math.min(1, v * 1.2);
+      ctx.fillStyle = this.colors[t];
       ctx.fillRect(this.ox + i * p, this.oy + j * p, b, b);
       this.v[k] = 0;
       this.layer[k] = 0;

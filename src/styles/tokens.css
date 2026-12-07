@@ -45,7 +45,7 @@
   --c-hue-teal:   #1C6F7A;
 
   /* Honey, for the hive: golden rather than the burnt orange above. */
-  --c-hue-gold:   #A87410;
+  --c-hue-gold:   #946508;
 
   /* Soft tints behind highlighted words and pills */
   --c-tint-accent: #DDEBFB;
@@ -58,6 +58,12 @@
   --c-tile-light:   #FDFCF9;  /* an app icon's plate: the same in both themes */
   --c-trafficlight: #D8D2C6;  /* an unfocused window's lights */
   --c-scrim:        rgba(53, 49, 42, 0.46);
+
+  /* How much an opacity-dimmed line actually dims. The opacities were set
+     on ink, where faded text still stands off the ground; on paper the same
+     fade drops it below a readable contrast, so it fades about half as far.
+     Use as  opacity: calc(1 - (1 - 0.4) * var(--fade)). */
+  --fade: 0.55;
 
   color-scheme: light;
 }
@@ -98,6 +104,8 @@
   --c-tile-light:   #FDFCF9;
   --c-trafficlight: #454036;
   --c-scrim:        rgba(10, 9, 7, 0.62);
+
+  --fade: 1;
 
   color-scheme: dark;
 }
@@ -140,6 +148,8 @@
     --c-tile-light:   #FDFCF9;
     --c-trafficlight: #454036;
     --c-scrim:        rgba(10, 9, 7, 0.62);
+
+    --fade: 1;
 
     color-scheme: dark;
   }

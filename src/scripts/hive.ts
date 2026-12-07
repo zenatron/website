@@ -155,7 +155,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
   function layout() {
     // A preview has no card or nav to keep clear of: the comb in the middle,
     // the meadow along the bottom.
-    f.size(preview ? clamp(Math.floor(root.clientWidth / 90), 4, 6) : 8);
+    f.size(preview ? clamp(Math.floor(root.clientWidth / 90), 4, 6) : 6);
     const { cols, rows } = f;
     const base = root.getBoundingClientRect();
     const intro = preview
@@ -212,13 +212,17 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
     // The comb: a hex lattice inside a hanging ellipse, built from where it
     // meets the branch downward.
     const room = groundRow - branchRow - 13;
-    const combH = Math.max(8, Math.min(room, Math.round(rows * 0.52)));
+    const combH = Math.max(
+      8,
+      Math.min(room, Math.round(rows * (preview ? 0.52 : 0.36)), 64)
+    );
     const combR = Math.max(
       5,
       Math.min(combH * 0.44, cols * 0.36, cols - combCol - 3, combCol - 3)
     );
-    // Even, so the walls between neighbours land on whole cells and stay one cell thick.
-    spacing = combH > 40 ? 8 : 6;
+    // Even, so the walls between neighbours land on whole cells and stay one
+    // cell thick. Small, so the outline reads as a curve and not as steps.
+    spacing = 6;
     const s = spacing;
     const top = branchRow + 1;
     const cy = top + combH / 2;

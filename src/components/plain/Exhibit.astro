@@ -71,7 +71,7 @@ const { name, hue } = Astro.props;
     font-size: 11px;
     line-height: 1.7;
     font-variant-numeric: tabular-nums;
-    opacity: 0.4;
+    opacity: calc(1 - (1 - 0.4) * var(--fade));
     pointer-events: none;
   }
   .ex-log {
@@ -87,11 +87,11 @@ const { name, hue } = Astro.props;
     line-height: 1.7;
     white-space: nowrap;
     text-align: right;
-    opacity: 0.45;
+    opacity: calc(1 - (1 - 0.45) * var(--fade));
     pointer-events: none;
   }
   .ex-log :global(div:not(:last-child)) {
-    opacity: 0.55;
+    opacity: calc(1 - (1 - 0.55) * var(--fade));
   }
 
   .ex-intro {
@@ -144,7 +144,7 @@ const { name, hue } = Astro.props;
   .ex-lede {
     font-family: var(--sans);
     font-size: 15px;
-    opacity: 0.8;
+    opacity: calc(1 - (1 - 0.8) * var(--fade));
     text-wrap: pretty;
   }
   .ex-actions {
@@ -194,7 +194,7 @@ const { name, hue } = Astro.props;
       display: flex;
       gap: 0.9rem;
       font-size: 10px;
-      opacity: 0.5;
+      opacity: calc(1 - (1 - 0.5) * var(--fade));
     }
     .ex-intro {
       left: 1.5rem;
