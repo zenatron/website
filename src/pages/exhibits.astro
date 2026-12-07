@@ -11,7 +11,7 @@ import { EXHIBITS } from "@/data/exhibits";
 
 <Plain
   title="Exhibits — Phil Vishnevsky"
-  description="Pixel pieces that keep going while you're away: a hive, a bonsai, a long exposure of the night sky, and a homelab rack. Each one is yours, kept in your browser."
+  description="Pixel pieces that keep going while you're away: a hive, a bonsai, a long exposure of the night sky, a homelab rack, a tea tray and a lifting platform. Each one is yours, kept in your browser."
   ogSlug="exhibits"
 >
   <main class="page exhibits">
@@ -80,6 +80,14 @@ import { EXHIBITS } from "@/data/exhibits";
       const s = read("pvish:rack");
       return s ? `up ${fmtAway(now - s.boot)}` : null;
     },
+    tea: () => {
+      const s = read("pvish:tea");
+      return s ? plural(s.pours ?? 0, "pour") + " on the pet" : null;
+    },
+    platform: () => {
+      const s = read("pvish:platform");
+      return s ? `${Math.round(s.best ?? 0)} kg best · ${plural(s.prs ?? 0, "PR")}` : null;
+    },
   };
   for (const el of document.querySelectorAll<HTMLElement>("[data-status]")) {
     el.textContent = STATUS[el.dataset.status!]?.() ?? "not yet begun";
@@ -92,6 +100,8 @@ import { EXHIBITS } from "@/data/exhibits";
     bonsai: async (r) => (await import("@/scripts/bonsai")).mountBonsai(r, { preview: true }),
     startrails: async (r) => (await import("@/scripts/startrails")).mountStartrails(r, { preview: true }),
     rack: async (r) => (await import("@/scripts/rack")).mountRack(r, { preview: true }),
+    tea: async (r) => (await import("@/scripts/tea")).mountTea(r, { preview: true }),
+    platform: async (r) => (await import("@/scripts/platform")).mountPlatform(r, { preview: true }),
   };
   const io = new IntersectionObserver(
     (entries) => {

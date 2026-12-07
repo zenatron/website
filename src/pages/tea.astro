@@ -1,0 +1,32 @@
+---
+/**
+ * Tea: a tray, a kettle that tells its heat by its bubbles, six teas each
+ * brewed its own way, and a tea pet that darkens with every pour. See
+ * scripts/tea.ts.
+ */
+import Plain from "@/layouts/Plain.astro";
+import Exhibit from "@/components/plain/Exhibit.astro";
+---
+
+<Plain
+  fixed
+  title="Tea — Phil Vishnevsky"
+  description="A tea tray drawn in pixels: Tieguanyin and osmanthus oolong steeped gongfu in a glass gaiwan, jasmine pearls, Assam, Earl Grey and whisked matcha, and a clay tea pet that darkens with every pour."
+  ogSlug="tea"
+>
+  <Exhibit name="tea" hue="teal">
+    <Fragment slot="motto">one more<br /> steep</Fragment>
+    <Fragment slot="title">Tea</Fragment>
+    <Fragment slot="lede">
+      Six teas on the shelf, each brewed its own way. The kettle shows its heat by its bubbles, and whatever goes cold is
+      poured over the tea pet, which darkens a little with every visit.
+    </Fragment>
+    <Fragment slot="hint">pick a tin · drag the kettle over to pour · click the gaiwan to pour it off, a cup to sip</Fragment>
+  </Exhibit>
+</Plain>
+
+<script>
+  import { mountTea } from "@/scripts/tea";
+  const root = document.querySelector<HTMLElement>("[data-exhibit='tea']");
+  if (root) mountTea(root);
+</script>

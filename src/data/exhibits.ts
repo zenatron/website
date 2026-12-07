@@ -4,10 +4,10 @@
  * preview from its own script.
  */
 export interface ExhibitInfo {
-  slug: "bees" | "bonsai" | "startrails" | "rack";
+  slug: "bees" | "bonsai" | "startrails" | "rack" | "tea" | "platform";
   title: string;
   /** The palette hue its square and frame wear. */
-  hue: "gold" | "green" | "blue" | "teal";
+  hue: "gold" | "green" | "blue" | "teal" | "ember";
   motto: string;
   /** One line on what it is and what you do there. */
   blurb: string;
@@ -48,5 +48,21 @@ export const EXHIBITS: ExhibitInfo[] = [
     motto: "somebody has to dust the fans",
     blurb:
       "The homelab, its services lit by the hour. Blow out the dust, swap the failing drive, keep it up.",
+  },
+  {
+    slug: "tea",
+    title: "Tea",
+    hue: "teal",
+    motto: "one more steep",
+    blurb:
+      "Six teas, each brewed its own way: gongfu oolong, jasmine pearls, Assam, Earl Grey, matcha. What goes cold goes over the tea pet.",
+  },
+  {
+    slug: "platform",
+    title: "Platform",
+    hue: "ember",
+    motto: "rest is when it grows",
+    blurb:
+      "A barbell and a lifter. Load the plates, watch the sets, and come back stronger: the gains land while you rest.",
   },
 ];
