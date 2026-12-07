@@ -54,10 +54,13 @@ const TILE = (n: number) => ({
 const PORTS = 12;
 const portX = (k: number) => IX + 3 + k * 3;
 
-const DUST_DAYS = 2.5; // for a clean fan to clog
+const DUST_FOR = 240; // s for a clean fan to clog: you can watch it creep
 const REBUILD = 45; // s
 const SPARE_AFTER = 25; // s for a new spare to turn up
-const FIRST_FAIL = 150; // s into a first visit
+const FIRST_FAIL = 12; // s into a visit
+/** Between one drive failing and the next, s. */
+const FAIL_EVERY = [60, 120];
+const COOK = 20; // s fully clogged before it shuts down
 const CABLE_HUES: Tone[] = [
   "violet",
   "blue",
@@ -111,7 +114,11 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
       }))
     : saved.drives;
   let spare = fresh ? 0 : saved.spare;
-  let nextFail = fresh ? start + FIRST_FAIL : saved.nextFail;
+  // Something to do soon after arriving, whatever was saved.
+  let nextFail = Math.min(
+    fresh ? Infinity : saved.nextFail,
+    start + FIRST_FAIL
+  );
   let rebuild = fresh ? null : saved.rebuild;
   let hot = fresh ? 0 : saved.hot || 0;
 
@@ -284,12 +291,13 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
       .map((d, k) => (d.st === "ok" ? k : -1))
       .filter((k) => k >= 0);
     if (!ok.length || rebuild || drives.some((d) => d.st === "failing")) {
-      nextFail = now + 3600;
+      nextFail = now + FAIL_EVERY[0];
       return;
     }
     const k = ok[Math.floor(hash(Math.floor(now), 3, 1) * ok.length)];
     drives[k] = { st: "failing", since: now };
-    nextFail = now + (3600 + Math.random() * 3 * 3600);
+    nextFail =
+      now + FAIL_EVERY[0] + Math.random() * (FAIL_EVERY[1] - FAIL_EVERY[0]);
     if (!preview)
       log(`disk ${k + 1} is failing: SMART reports reallocated sectors`, true);
   }
@@ -298,7 +306,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
     const now = nowS();
     const was = avgDust();
     dust = dust.map((d, k) =>
-      clamp(d + (sec / (DUST_DAYS * 86400)) * (0.85 + k * 0.15), 0, 1)
+      clamp(d + (sec / DUST_FOR) * (0.85 + k * 0.15), 0, 1)
     );
     const bits: string[] = [];
     if (now >= nextFail && !drives.some((d) => d.st === "failing")) {
@@ -315,8 +323,8 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
         0,
         ((0.92 - was) / Math.max(1e-6, avgDust() - was)) * sec
       );
-      if (sec - clogFrom > 3600) {
-        boot = now - (sec - clogFrom - 3600) * 0.5;
+      if (sec - clogFrom > COOK) {
+        boot = now - (sec - clogFrom - COOK) * 0.5;
         bits.push("it overheated and rebooted");
       }
     }
@@ -367,7 +375,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
           restarting[k] = Math.max(0, restarting[k] - dt);
 
         dust = dust.map((d, k) =>
-          clamp(d + (dt / (DUST_DAYS * 86400)) * (0.85 + k * 0.15), 0, 1)
+          clamp(d + (dt / DUST_FOR) * (0.85 + k * 0.15), 0, 1)
         );
         const T = temp();
         spin += dt * (2 + T / 12) * (still ? 0 : 1);
@@ -381,7 +389,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
         } else if (T < 46) warnedHot = false;
         if (avgDust() > 0.97) {
           hot += dt;
-          if (hot > 90) {
+          if (hot > COOK) {
             hot = 0;
             boot = now;
             if (!preview) log("thermal shutdown… rebooting", true);

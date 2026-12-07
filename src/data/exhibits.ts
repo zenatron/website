@@ -28,7 +28,7 @@ export const EXHIBITS: ExhibitInfo[] = [
     hue: "green",
     motto: "patience, one leaf at a time",
     blurb:
-      "A tree grown from its own seed. Water it, clip what strays, and it blooms every minute and a half.",
+      "A tree grown from its own seed. Water it, clip what strays, and it blooms every minute.",
   },
   {
     slug: "startrails",
@@ -36,7 +36,7 @@ export const EXHIBITS: ExhibitInfo[] = [
     hue: "blue",
     motto: "leave the shutter open",
     blurb:
-      "A long exposure of the northern sky, open since you first came. Paint it with a torch, then develop it.",
+      "A time-lapse of the northern sky, an hour every thirty seconds. Paint it with a torch, then develop it.",
   },
   {
     slug: "rack",

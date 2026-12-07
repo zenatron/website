@@ -8,7 +8,7 @@
  * the pads' edges than inside, and now and then a sucker low on the trunk.
  * Dragging across the leaves clips them. Watering keeps it growing; let the
  * soil dry and leaves yellow and drop; water too much and it drains out the
- * bottom. Every minute and a half it blooms, more the better it's kept, in
+ * bottom. A quarter minute in it blooms, then every minute, more the better it's kept, in
  * colours that change from bloom to bloom, and the petals drift down.
  *
  * Clipped back too far, a pad regrows from its branch's tip, so no tree is
@@ -38,9 +38,10 @@ const BOTTOM = 10;
 const POT = 16; // the pot's half width
 const STAND = POT + 4;
 
-const BLOOM_EVERY = 100; // s
-const BLOOM_FOR = 40; // s
-const DRY_AFTER = 420; // s for a full pot to dry out
+const BLOOM_EVERY = 60; // s
+const BLOOM_FOR = 25; // s
+const FIRST_BLOOM = 15; // s after the page opens
+const DRY_AFTER = 90; // s for a full pot to dry out
 const GROWTH = 1.5; // s between leaves, when watered
 const YELLOW_FOR = 16; // s a yellowed leaf hangs on
 
@@ -514,8 +515,11 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
   let bloomCycle = -1;
   let bloomHealth = 0;
   let shed = new Set<number>();
-  const phaseNow = () => (Date.now() / 1000) % BLOOM_EVERY;
-  const cycleNow = () => Math.floor(Date.now() / 1000 / BLOOM_EVERY);
+  // Blooms keep time from when the page opened, so the first comes soon.
+  const bloomOrigin = Date.now() / 1000 + FIRST_BLOOM - BLOOM_EVERY;
+  const phaseNow = () => (Date.now() / 1000 - bloomOrigin) % BLOOM_EVERY;
+  const cycleNow = () =>
+    Math.floor((Date.now() / 1000 - bloomOrigin) / BLOOM_EVERY);
   /**
    * How well kept it is: the pads full (most of their shape in leaf) and
    * neat (little sticking out, nothing yellow). A bare tree scores nothing.
@@ -545,8 +549,8 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
     !leaf.wild &&
     !leaf.yel &&
     hash(leaf.x, leaf.y, cycle * 13 + 1) < 0.32 * bloomHealth;
-  const openAt = (l: Leaf, c: number) => 2 + hash(l.x, l.y, c * 13 + 2) * 12;
-  const closeAt = (l: Leaf, c: number) => 24 + hash(l.x, l.y, c * 13 + 3) * 14;
+  const openAt = (l: Leaf, c: number) => 1 + hash(l.x, l.y, c * 13 + 2) * 7;
+  const closeAt = (l: Leaf, c: number) => 15 + hash(l.x, l.y, c * 13 + 3) * 9;
 
   // ── Catching up on time away ──
 

@@ -1,8 +1,9 @@
 /**
  * Star trails: a camera on a tripod, pointed north, its shutter open since
- * the visitor first came. The sky turns about the pole once a sidereal day,
- * so every star draws an arc, and the longer the shutter's been open the
- * longer the arcs; come back after a day and they're whole circles.
+ * the visitor first came. It's a time-lapse: the sky turns about the pole
+ * a hundred and twenty times faster than it does, an hour of sky every half
+ * minute, so the arcs grow while you watch and close into whole circles in
+ * about twelve minutes.
  *
  * Nothing here needs keeping alive. Planes cross now and then and leave
  * their lights as dotted lines, satellites draw a faint straight one, a
@@ -29,15 +30,18 @@ import {
 } from "./exhibit";
 
 const SIDEREAL = 86164.0905; // s for the sky to turn once
-const OMEGA = (Math.PI * 2) / SIDEREAL;
-const FIRST_OPEN = 2 * 3600; // a first visit finds the shutter open this long already
+/** How much faster than life the sky turns: an hour of it every 30 s. */
+export const SKY_SPEED = 120;
+const OMEGA = ((Math.PI * 2) / SIDEREAL) * SKY_SPEED;
+const FIRST_OPEN = 180; // s: a first visit finds six hours of sky already on it
 const FRAMES = 8; // on the contact strip
 const PAINT_MAX = 1600; // points of torchlight a frame keeps
-const PLANE_SLOT = 20 * 60; // one chance of a plane in each
-const PLANE_FOR = 100; // s to cross the frame
-const SAT_SLOT = 40 * 60;
-const SAT_FOR = 240;
-const METEOR_SLOT = 6 * 60;
+// Something crosses every twenty seconds or so (in time-lapse, they're quick).
+const PLANE_SLOT = 40; // s: one chance of a plane in each
+const PLANE_FOR = 6; // s to cross the frame
+const SAT_SLOT = 60;
+const SAT_FOR = 12;
+const METEOR_SLOT = 15;
 
 /** A stroke of torchlight: points as fractions of the frame, -1 lifting the torch. */
 type Frame = { t0: number; t1: number; paint: number[] };
@@ -241,7 +245,7 @@ export function mountStartrails(
           y = (ev.y0 + (ev.y1 - ev.y0) * (q / steps)) * H;
         if (ev.kind === "plane") {
           // One dotted line: the wing lights' blink, red and green in turn.
-          const beat = Math.floor(tt * 0.8);
+          const beat = Math.floor((q / steps) * 40);
           if (beat % 2) continue;
           const i = Math.round(x),
             j = Math.round(y);
@@ -335,7 +339,7 @@ export function mountStartrails(
         if (c) out.push(c);
       }
     };
-    each(PLANE_SLOT, PLANE_FOR, 0.3, 11, (s, t) => {
+    each(PLANE_SLOT, PLANE_FOR, 0.5, 11, (s, t) => {
       const left = hash(s, 11, 5) < 0.5;
       return {
         kind: "plane",
@@ -347,7 +351,7 @@ export function mountStartrails(
         y1: 0.1 + hash(s, 11, 7) * 0.5,
       };
     });
-    each(SAT_SLOT, SAT_FOR, 0.3, 13, (s, t) => {
+    each(SAT_SLOT, SAT_FOR, 0.4, 13, (s, t) => {
       const x = 0.1 + hash(s, 13, 5) * 0.8,
         y = 0.05 + hash(s, 13, 8) * 0.3;
       const ang = Math.PI * (0.15 + hash(s, 13, 6) * 0.7);
@@ -361,7 +365,7 @@ export function mountStartrails(
         y1: y + Math.sin(ang) * 0.35,
       };
     });
-    each(METEOR_SLOT, 1, 0.3, 17, (s, t) => {
+    each(METEOR_SLOT, 1, 0.5, 17, (s, t) => {
       const x = 0.1 + hash(s, 17, 5) * 0.8,
         y = 0.05 + hash(s, 17, 6) * 0.45;
       const ang = hash(s, 17, 7) * Math.PI * 2;
@@ -487,7 +491,7 @@ export function mountStartrails(
       day: "numeric",
     });
     log(
-      `frame ${frames.indexOf(fr) + 1}: ${fmtAway(fr.t1 - fr.t0)}, ${d}`,
+      `frame ${frames.indexOf(fr) + 1}: ${fmtAway((fr.t1 - fr.t0) * SKY_SPEED)} of sky, ${d}`,
       true
     );
   }
@@ -500,14 +504,17 @@ export function mountStartrails(
   function develop() {
     if (closing || preview) return;
     const now = nowS();
-    if (now - t0 < 60) {
-      log("give it a minute: it’s only just opened", true);
+    if (now - t0 < 8) {
+      log("give it a few seconds: it’s only just opened", true);
       return;
     }
     closing = true;
     frames.push({ t0, t1: now, paint });
     frames = frames.slice(-FRAMES);
-    log(`developed: ${fmtAway(now - t0)} on frame ${frames.length}`, true);
+    log(
+      `developed: ${fmtAway((now - t0) * SKY_SPEED)} of sky on frame ${frames.length}`,
+      true
+    );
   }
 
   // ── Catching up: nothing to do, the picture follows from the clock ──
@@ -521,12 +528,12 @@ export function mountStartrails(
   layout();
   // A preview hangs the picture worth seeing: the open exposure, unless it
   // was only just opened and there's a developed frame to show instead.
-  if (preview && !fresh && nowS() - t0 < 3600 && frames.length)
+  if (preview && !fresh && nowS() - t0 < 30 && frames.length)
     view(frames[frames.length - 1], Infinity);
   if (!preview) {
     if (fresh)
       log(
-        `the shutter’s been open ${fmtAway(nowS() - t0)}, facing north`,
+        `facing north, ${fmtAway((nowS() - t0) * SKY_SPEED)} of sky on it already`,
         true
       );
     else catchUp(nowS() - (saved.seen || nowS()));
@@ -552,7 +559,10 @@ export function mountStartrails(
     {
       step(dt) {
         const now = nowS();
-        if (built < 0 || now - built > 3) rebuild(now);
+        // Growing arcs are redrawn often, so they keep up with their stars;
+        // once they're whole circles, there's nothing left to grow.
+        const whole = (now - t0) * OMEGA >= Math.PI * 2;
+        if (built < 0 || now - built > (whole ? 3 : 0.4)) rebuild(now);
         if (closing) {
           curtain = Math.min(1, curtain + dt * 2.2);
           if (curtain >= 1) {
@@ -571,7 +581,7 @@ export function mountStartrails(
         if (fresh.length) {
           meteorLive.push(...fresh);
           built = -1;
-          if (!preview) log("a meteor!", true);
+          if (!preview) log("a meteor!");
         }
         lastMeteorCheck = now;
         meteorLive = meteorLive.filter((m) => now - m.t < 1.2);
@@ -583,7 +593,7 @@ export function mountStartrails(
             (c) => c.kind !== "meteor" && now < c.t + c.dur
           );
           setCounts([
-            [fmtAway(now - t0), "open"],
+            [fmtAway((now - t0) * SKY_SPEED), "of sky"],
             [frames.length, frames.length === 1 ? "frame" : "frames"],
             [
               live

@@ -42,7 +42,7 @@ const START_BEES = 6;
 const MAX_BEES = 48;
 const MAX_FLOWERS = 16;
 /** Honey a trip brings home, in comb cells. */
-const TRIP = 0.08;
+const TRIP = 0.2;
 /** About how long a trip takes, for the honey that comes in while the page is closed. */
 const TRIP_SECONDS = 11;
 /** Comb cells of honey a jar holds. */
@@ -106,7 +106,8 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
 
   let beeCount = fresh ? START_BEES : clamp(saved.bees | 0, 1, MAX_BEES);
   let honey = fresh ? 3 : Math.max(0, saved.honey || 0);
-  let jar = fresh ? 0 : clamp(saved.jar || 0, 0, JAR);
+  // A new hive starts with the jar nearly full: the first harvest seals one.
+  let jar = fresh ? JAR * 0.8 : clamp(saved.jar || 0, 0, JAR);
   let jars = fresh ? 0 : Math.max(0, saved.jars | 0);
   let planted = fresh ? 0 : Math.max(0, saved.planted | 0);
   let flowers: Flower[] = fresh
@@ -720,6 +721,8 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
   // ── The loop ──
 
   layout();
+  // And the comb two-thirds full, so there's honey to harvest straight away.
+  if (fresh) honey = Math.round(built * 0.67);
   sizeTrail();
   for (let k = 0; k < beeCount; k++) addBee(false);
 

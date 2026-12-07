@@ -48,6 +48,7 @@ import { EXHIBITS } from "@/data/exhibits";
 <script>
   import { glassOnHover } from "@/scripts/glass";
   import { fmtAway } from "@/scripts/exhibit";
+  import { SKY_SPEED } from "@/scripts/startrails";
 
   glassOnHover("[data-exhibits] .piece", ".pill");
 
@@ -73,7 +74,7 @@ import { EXHIBITS } from "@/data/exhibits";
     },
     startrails: () => {
       const s = read("pvish:startrails");
-      return s ? `open ${fmtAway(now - s.t0)} · ${plural(s.frames?.length ?? 0, "frame")}` : null;
+      return s ? `${fmtAway((now - s.t0) * SKY_SPEED)} of sky · ${plural(s.frames?.length ?? 0, "frame")}` : null;
     },
     rack: () => {
       const s = read("pvish:rack");
