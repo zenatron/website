@@ -11,6 +11,8 @@ export interface ExhibitInfo {
   motto: string;
   /** One line on what it is and what you do there. */
   blurb: string;
+  /** Shown on a dark ground in both themes. */
+  night?: boolean;
 }
 
 export const EXHIBITS: ExhibitInfo[] = [
@@ -37,6 +39,7 @@ export const EXHIBITS: ExhibitInfo[] = [
     motto: "leave the shutter open",
     blurb:
       "A time-lapse of the northern sky, an hour every thirty seconds. Paint it with a torch, then develop it.",
+    night: true,
   },
   {
     slug: "rack",

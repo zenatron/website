@@ -28,7 +28,7 @@ import { EXHIBITS } from "@/data/exhibits";
       {
         EXHIBITS.map((x) => (
           <a class="piece" href={`/${x.slug}/`} style={`--h: var(--c-hue-${x.hue})`} data-slug={x.slug}>
-            <div class="stage" data-preview={x.slug} aria-hidden="true">
+            <div class="stage" data-preview={x.slug} data-night={x.night || undefined} aria-hidden="true">
               <canvas />
               <span class="pill">enter</span>
             </div>

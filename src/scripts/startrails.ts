@@ -13,7 +13,7 @@
  * contact strip and opens the shutter on a new one.
  *
  * Everything in a frame follows from its times, so a frame is kept as two
- * numbers and the strokes painted into it. On light paper it's the negative.
+ * numbers and the strokes painted into it. It's always night, in either theme.
  */
 import {
   Field,
@@ -537,12 +537,6 @@ export function mountStartrails(
         true
       );
     else catchUp(nowS() - (saved.seen || nowS()));
-    const theme = document.documentElement.dataset.theme;
-    if (
-      theme === "light" ||
-      (!theme && !matchMedia("(prefers-color-scheme: dark)").matches)
-    )
-      log("on light paper it’s the negative");
   }
 
   // ── The loop ──

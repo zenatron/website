@@ -4,7 +4,8 @@
 
    Two themes. Light is warm paper; dark is warm ink. Both are first
    class: every token is defined in both, and nothing is defined only
-   inside a media query.
+   inside a media query. [data-night] holds an element (or a whole page)
+   in the dark one whatever the theme: a night sky stays night.
 */
 
 :root {
@@ -68,7 +69,8 @@
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-night] {
   --c-bg:        #14130F;
   --c-chrome:    #1C1A16;
   --c-raised:    #26231D;
@@ -248,7 +250,8 @@
     0 0 0 0.5px rgba(36, 33, 28, 0.05),
     0 8px 24px -4px rgba(36, 33, 28, 0.16);
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-night] {
   --shadow-window:
     0 0 0 0.5px rgba(0, 0, 0, 0.6),
     0 2px 6px rgba(0, 0, 0, 0.3),

@@ -16,6 +16,13 @@
   --column: 56rem;
   --gutter: max(1.5rem, calc((100vw - var(--column)) / 2));
 }
+/* Aliases resolve where they're declared, so a night element needs its own. */
+[data-night] {
+  --fg: var(--c-text);
+  --fg-muted: var(--c-muted);
+  --ground: var(--c-bg);
+  color: var(--fg);
+}
 
 *,
 *::before,

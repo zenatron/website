@@ -15,6 +15,8 @@ interface Props {
   ogSlug?: string;
   /** A single screen: no page scroll, no overscroll bounce. */
   fixed?: boolean;
+  /** Always the dark theme, whatever the visitor chose: a night sky. */
+  night?: boolean;
   noindex?: boolean;
   schema?: object | object[];
   /** Loads the self-hosted KaTeX stylesheet, only on pages that need it. */
@@ -31,6 +33,7 @@ const {
   description = `Phil Vishnevsky is a software engineer in ${LOCATION} building servers, web apps and games. Writing on Tailscale, VPNs and self-hosting, plus the projects behind them.`,
   ogSlug = "home",
   fixed = false,
+  night = false,
   noindex = false,
   schema,
   math = false,
@@ -45,7 +48,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en" class:list={{ fixed }}>
+<html lang="en" class:list={{ fixed }} data-night={night || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -71,7 +74,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
     {/* Both schemes, so the browser's own canvas (what shows before any CSS
         has painted) is dark on a dark system rather than white. */}
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#FDFCF9" media="(prefers-color-scheme: light)" data-system="#FDFCF9" />
+    {/* A night page keeps the dark toolbar on a light system too. */}
+    <meta name="theme-color" content={night ? "#1C1A16" : "#FDFCF9"} media="(prefers-color-scheme: light)" data-system={night ? "#1C1A16" : "#FDFCF9"} />
     <meta name="theme-color" content="#1C1A16" media="(prefers-color-scheme: dark)" data-system="#1C1A16" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Writing`} href="/rss.xml" />
     <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -84,7 +88,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
     */}
     <style is:inline>
       html { background: #FDFCF9; }
-      html[data-theme="dark"] { background: #14130F; }
+      html[data-theme="dark"], html[data-night] { background: #14130F; }
       @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #14130F; } }
     </style>
     <script is:inline>

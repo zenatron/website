@@ -160,7 +160,8 @@ export class Field {
   }
 
   readColors() {
-    const s = getComputedStyle(document.documentElement);
+    // From the root, not the page: a piece can be held at night on a light page.
+    const s = getComputedStyle(this.root);
     this.paper = s.colorScheme.trim() !== "dark";
     this.colors = TONES.map((t) =>
       s.getPropertyValue(t === "fg" ? "--c-text" : `--c-hue-${t}`).trim()
