@@ -990,7 +990,9 @@ export function mountBonsai(root: HTMLElement) {
   // ── Input ──
 
   let touch = false;
-  const brush = () => Math.max(1, (touch ? 20 : 11) / f.pitch);
+  // The blades' reach, in cells: about a fingertip's worth on touch, but
+  // never more than a couple of cells however small the cells get.
+  const brush = () => clamp((touch ? 12 : 10) / f.pitch, 1, 2.2);
   const toTree = (px: number, py: number) => {
     const { i, j } = f.cellAt(px, py);
     return { x: cellX(i), y: cellY(j) };
@@ -1010,6 +1012,10 @@ export function mountBonsai(root: HTMLElement) {
         if (dx * dx + dy * dy > r * r + 0.5) continue;
         const leaf = at.get(keyOf(x + dx, y + dy));
         if (!leaf) continue;
+        // The full reach takes strays and yellow leaves; healthy canopy goes
+        // only where the blades actually close, so a stroke can't strip a pad.
+        if (!leaf.wild && !leaf.yel && dx * dx + dy * dy > (touch ? 0 : 1))
+          continue;
         removeLeaf(leaf);
         const blooming =
           phaseNow() < BLOOM_FOR &&
