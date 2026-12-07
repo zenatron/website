@@ -18,6 +18,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
     { params: { slug: "dock" }, props: { title: "Dock", subtitle: "The apps I use, and things worth opening", type: "page", tags: [] } },
     { params: { slug: "bees" }, props: { title: "Bees", subtitle: "A hive to keep, by the jar", type: "page", tags: [] } },
     { params: { slug: "bonsai" }, props: { title: "Bonsai", subtitle: "A tree to water, clip and watch bloom", type: "page", tags: [] } },
+    { params: { slug: "startrails" }, props: { title: "Star trails", subtitle: "A long exposure left open since you came", type: "page", tags: [] } },
+    { params: { slug: "rack" }, props: { title: "Rack", subtitle: "The homelab, to dust and keep up", type: "page", tags: [] } },
+    { params: { slug: "exhibits" }, props: { title: "Exhibits", subtitle: "Small worlds, left running", type: "page", tags: [] } },
 
     // Blog posts
     ...blogPosts.map((post) => ({

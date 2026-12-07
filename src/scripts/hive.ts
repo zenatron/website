@@ -93,7 +93,7 @@ type Saved = {
 type Hex = { x: number; y: number; rank: number };
 type CombCell = { i: number; j: number; a: number; b: number; gap: number };
 
-export function mountHive(root: HTMLElement) {
+export function mountHive(root: HTMLElement, { preview = false } = {}) {
   const f = new Field(root);
   const log = logger(
     root.querySelector<HTMLElement>("[data-ex-log]"),
@@ -152,14 +152,18 @@ export function mountHive(root: HTMLElement) {
     Math.min(byRank.length, Math.round(byRank.length * 0.35) + beeCount * 2);
 
   function layout() {
-    f.size(8);
+    // A preview has no card or nav to keep clear of: the comb in the middle,
+    // the meadow along the bottom.
+    f.size(preview ? clamp(Math.floor(root.clientWidth / 90), 4, 6) : 8);
     const { cols, rows } = f;
     const base = root.getBoundingClientRect();
-    const intro = root
-      .querySelector<HTMLElement>("[data-ex-intro]")!
-      .getBoundingClientRect();
-    const stacked = f.w < 760;
-    const navRows = Math.ceil(72 / f.pitch);
+    const intro = preview
+      ? { top: base.bottom, right: base.left }
+      : root
+          .querySelector<HTMLElement>("[data-ex-intro]")!
+          .getBoundingClientRect();
+    const stacked = preview || f.w < 760;
+    const navRows = preview ? 2 : Math.ceil(72 / f.pitch);
 
     groundRow = stacked
       ? Math.min(
@@ -737,6 +741,8 @@ export function mountHive(root: HTMLElement) {
 
   let countsTimer = 0;
   run({
+    preview,
+    el: root,
     step(dt, t) {
       now = t;
       for (const fl of flowers) fl.nectar = Math.min(1, fl.nectar + dt * 0.035);
@@ -1184,6 +1190,7 @@ export function mountHive(root: HTMLElement) {
   }
 
   drag(f, {
+    off: preview,
     down(x, y, e) {
       touch = e.pointerType !== "mouse";
       start = { x, y };

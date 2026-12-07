@@ -165,6 +165,15 @@ html.over-cover .nav {
     display: none;
   }
 }
+/* Six links on the narrowest phones: smaller with the screen, so they clear the theme toggle. */
+@media (max-width: 420px) {
+  .nav {
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+  .nav ul {
+    gap: clamp(0.5rem, 2.4vw, 1rem);
+  }
+}
 
 /* ── Page covers: pixel art behind the nav, fading into the page ── */
 

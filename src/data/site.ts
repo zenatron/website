@@ -48,4 +48,7 @@ export const PAGES: {
   { name: "say hi", href: "/say-hi/", aliases: ["elsewhere", "links", "contact", "email", "socials"], blurb: "Email, book a call, or find me elsewhere" },
   { name: "bees", href: "/bees/", aliases: ["bee", "hive", "honey", "comb", "meadow"], blurb: "A hive to keep, by the jar" },
   { name: "bonsai", href: "/bonsai/", aliases: ["tree", "garden", "plant", "plants", "zen"], blurb: "A tree to water, clip and watch bloom" },
+  { name: "star trails", href: "/startrails/", aliases: ["stars", "star", "sky", "night", "exposure", "trails"], blurb: "A long exposure left open since you came" },
+  { name: "rack", href: "/rack/", aliases: ["homelab", "lab", "server", "servers", "unraid"], blurb: "The homelab, to dust and keep up" },
+  { name: "exhibits", href: "/exhibits/", aliases: ["art", "exhibit", "pieces", "museum", "toys"], blurb: "Small worlds, left running" },
 ];

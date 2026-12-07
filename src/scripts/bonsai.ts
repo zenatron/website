@@ -180,7 +180,7 @@ function grow(seed: number) {
   return { wood, pads, low, trunkR, trunkAt };
 }
 
-export function mountBonsai(root: HTMLElement) {
+export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
   const f = new Field(root);
   const log = logger(
     root.querySelector<HTMLElement>("[data-ex-log]"),
@@ -390,6 +390,13 @@ export function mountBonsai(root: HTMLElement) {
   function layout() {
     const w = root.clientWidth,
       h = root.clientHeight;
+    // A preview: the whole tree, its stand and its tools, centred in the card.
+    if (preview) {
+      f.size(clamp(Math.floor(Math.min(w / 86, h / 72)), 2, 6));
+      baseCol = Math.round(f.cols / 2);
+      baseRow = Math.round((f.rows + TOP + BOTTOM + 2) / 2) - BOTTOM;
+      return;
+    }
     const base = root.getBoundingClientRect();
     const intro = root
       .querySelector<HTMLElement>("[data-ex-intro]")!
@@ -590,6 +597,8 @@ export function mountBonsai(root: HTMLElement) {
   let guide = 0;
 
   run({
+    preview,
+    el: root,
     step(dt, t) {
       const now = Date.now();
 
@@ -1051,6 +1060,7 @@ export function mountBonsai(root: HTMLElement) {
           : "crosshair");
 
   drag(f, {
+    off: preview,
     down(px, py, e) {
       touch = e.pointerType !== "mouse";
       const p = toTree(px, py);

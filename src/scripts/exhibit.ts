@@ -1,5 +1,5 @@
 /**
- * What the two exhibits (/bees and /bonsai) share: a field of the site's
+ * What the exhibits (/bees, /bonsai, /startrails, /rack) share: a field of the site's
  * square cells filling the window, the faint dot ground under it, a log
  * and a few counts in the corners, a loop that runs while the page is
  * shown, and a place in the visitor's browser to keep what they've made.
@@ -308,8 +308,11 @@ export function drag(
     move(x: number, y: number, pressed: boolean, e: PointerEvent): void;
     up(x: number, y: number, moved: boolean, e: PointerEvent): void;
     leave?(): void;
+    /** No input at all: a preview only shows. */
+    off?: boolean;
   }
 ) {
+  if (h.off) return;
   const el = field.canvas;
   let start: { x: number; y: number } | null = null;
   let moved = false;
@@ -353,6 +356,10 @@ export function fmtAway(sec: number) {
 }
 
 type Scene = {
+  /** A preview (a card on /exhibits): runs only while on screen, never saves. */
+  preview?: boolean;
+  /** What to watch for being on screen. */
+  el?: HTMLElement;
   /** Advance by dt seconds; t is seconds since the page opened. */
   step(dt: number, t: number): void;
   render(t: number): void;
@@ -365,14 +372,29 @@ type Scene = {
  * Runs a scene while the page is shown. With reduced motion it still lives
  * (honey still trickles, leaves still grow) but redraws twice a second
  * instead of every frame, so nothing glides.
+ *
+ * A preview (a card on /exhibits) runs only while it's on screen and never
+ * saves: the visitor's own state belongs to the full page.
  */
-export function run(scene: Scene) {
+export function run(
+  scene: Scene,
+  opts = { preview: scene.preview, el: scene.el }
+) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const start = performance.now();
   let last = start;
   let hiddenAt = 0;
+  let onScreen = true;
+  if (opts.el)
+    new IntersectionObserver(([e]) => (onScreen = e.isIntersecting)).observe(
+      opts.el
+    );
 
   const advance = (now: number, cap: number) => {
+    if (!onScreen) {
+      last = now;
+      return;
+    }
     let dt = Math.min(cap, (now - last) / 1000);
     last = now;
     const t = (now - start) / 1000;
@@ -398,7 +420,7 @@ export function run(scene: Scene) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       hiddenAt = Date.now();
-      scene.save();
+      if (!opts.preview) scene.save();
     } else if (hiddenAt) {
       const away = (Date.now() - hiddenAt) / 1000;
       if (away > 2) scene.catchUp(away);
@@ -406,7 +428,9 @@ export function run(scene: Scene) {
       hiddenAt = 0;
     }
   });
-  addEventListener("pagehide", () => scene.save());
-  setInterval(() => scene.save(), 5000);
+  if (!opts.preview) {
+    addEventListener("pagehide", () => scene.save());
+    setInterval(() => scene.save(), 5000);
+  }
   return still;
 }
