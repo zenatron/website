@@ -16,11 +16,11 @@ export const getStaticPaths: GetStaticPaths = async () => {
     { params: { slug: "say-hi" }, props: { title: "Say hi", subtitle: "Email, a call, or wherever else I am", type: "page", tags: [] } },
     { params: { slug: "photos" }, props: { title: "Photos", subtitle: "Shot on iPhone, edited on iPhone & Mac", type: "page", tags: [] } },
     { params: { slug: "dock" }, props: { title: "Dock", subtitle: "The apps I use, and things worth opening", type: "page", tags: [] } },
-    { params: { slug: "bees" }, props: { title: "Bees", subtitle: "A hive to keep, by the jar", type: "page", tags: [] } },
-    { params: { slug: "bonsai" }, props: { title: "Bonsai", subtitle: "A tree to water, clip and watch bloom", type: "page", tags: [] } },
-    { params: { slug: "startrails" }, props: { title: "Star trails", subtitle: "A long exposure left open since you came", type: "page", tags: [] } },
-    { params: { slug: "rack" }, props: { title: "Rack", subtitle: "The homelab, to dust and keep up", type: "page", tags: [] } },
-    { params: { slug: "exhibits" }, props: { title: "Exhibits", subtitle: "Small worlds, left running", type: "page", tags: [] } },
+    { params: { slug: "bees" }, props: { title: "Bees", subtitle: "A hive to keep, by the jar", type: "page", tags: [], art: "bees.png" } },
+    { params: { slug: "bonsai" }, props: { title: "Bonsai", subtitle: "A tree to water, clip and watch bloom", type: "page", tags: [], art: "bonsai.png" } },
+    { params: { slug: "startrails" }, props: { title: "Star trails", subtitle: "A long exposure left open since you came", type: "page", tags: [], art: "startrails.png" } },
+    { params: { slug: "rack" }, props: { title: "Rack", subtitle: "The homelab, to dust and keep up", type: "page", tags: [], art: "rack.png" } },
+    { params: { slug: "exhibits" }, props: { title: "Exhibits", subtitle: "Small worlds, left running", type: "page", tags: [], art: "exhibits.png" } },
 
     // Blog posts
     ...blogPosts.map((post) => ({
@@ -49,14 +49,15 @@ export const getStaticPaths: GetStaticPaths = async () => {
 };
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, subtitle, type, tags } = props as {
+  const { title, subtitle, type, tags, art } = props as {
     title: string;
     subtitle: string;
     type: string;
     tags: string[];
+    art?: string;
   };
 
-  const png = await generateOGImage({ title, subtitle, type, tags });
+  const png = await generateOGImage({ title, subtitle, type, tags, art });
 
   return new Response(png, {
     headers: {

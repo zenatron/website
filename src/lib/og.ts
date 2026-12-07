@@ -41,6 +41,26 @@ interface OGOptions {
   subtitle?: string;
   type?: string;
   tags?: string[];
+  /**
+   * A picture for the right of the pane, from src/assets/og: the exhibits'
+   * pixel art, captured from their previews. Drawn at its own size and
+   * cropped to the pane, never scaled, so the cells stay sharp.
+   */
+  art?: string;
+}
+
+/** The pane under the titlebar and over the status bar. */
+const PANE_H = H - 64 - 48;
+const ART_W = 512;
+
+function artImage(file: string) {
+  const png = readFileSync(join(process.cwd(), "src", "assets", "og", file));
+  // Satori wants an image's size up front; a PNG keeps it in its header.
+  return {
+    src: `data:image/png;base64,${png.toString("base64")}`,
+    width: png.readUInt32BE(16),
+    height: png.readUInt32BE(20),
+  };
 }
 
 /** `~`, `~/blog/some-post` — the same path the real titlebar shows. */
@@ -55,6 +75,7 @@ export async function generateOGImage({
   subtitle = "",
   type = "page",
   tags = [],
+  art,
 }: OGOptions): Promise<Buffer> {
   const { mono, sans, sansMedium } = fonts();
   const path = pathFor(type, title);
@@ -116,66 +137,98 @@ export async function generateOGImage({
           },
         },
 
-        /* Content pane */
+        /* Content pane, with the art beside it when there is some */
         {
           type: "div",
           props: {
-            style: {
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              paddingLeft: 64,
-              paddingRight: 64,
-            },
+            style: { height: PANE_H, display: "flex" },
             children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    fontSize: 62,
-                    fontWeight: 600,
-                    lineHeight: 1.15,
-                    color: P.text,
-                    // Satori has no line clamp; the pane is sized to fit ~3 lines.
-                    display: "flex",
-                  },
-                  children: title,
+            {
+              type: "div",
+              props: {
+                style: {
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  paddingLeft: 64,
+                  paddingRight: 64,
                 },
-              },
-              subtitle && {
-                type: "div",
-                props: {
-                  style: {
-                    marginTop: 24,
-                    fontSize: 28,
-                    lineHeight: 1.5,
-                    color: P.muted,
-                    display: "flex",
-                  },
-                  children:
-                    subtitle.length > 130 ? `${subtitle.slice(0, 127)}…` : subtitle,
-                },
-              },
-              tags.length > 0 && {
-                type: "div",
-                props: {
-                  style: { marginTop: 36, display: "flex" },
-                  children: tags.slice(0, 4).map((tag, i) => ({
+                children: [
+                  {
                     type: "div",
                     props: {
                       style: {
-                        fontFamily: MONO,
-                        fontSize: 20,
-                        color: P.link,
-                        padding: "6px 14px",
-                        border: `1px solid ${P.hairline}`,
-                        // Shared edge: neighbors collapse their borders.
-                        borderLeftWidth: i === 0 ? 1 : 0,
+                        fontSize: 62,
+                        fontWeight: 600,
+                        lineHeight: 1.15,
+                        color: P.text,
+                        // Satori has no line clamp; the pane is sized to fit ~3 lines.
+                        display: "flex",
                       },
-                      children: tag,
+                      children: title,
                     },
-                  })),
+                  },
+                  subtitle && {
+                    type: "div",
+                    props: {
+                      style: {
+                        marginTop: 24,
+                        fontSize: 28,
+                        lineHeight: 1.5,
+                        color: P.muted,
+                        display: "flex",
+                      },
+                      children:
+                        subtitle.length > 130 ? `${subtitle.slice(0, 127)}…` : subtitle,
+                    },
+                  },
+                  tags.length > 0 && {
+                    type: "div",
+                    props: {
+                      style: { marginTop: 36, display: "flex" },
+                      children: tags.slice(0, 4).map((tag, i) => ({
+                        type: "div",
+                        props: {
+                          style: {
+                            fontFamily: MONO,
+                            fontSize: 20,
+                            color: P.link,
+                            padding: "6px 14px",
+                            border: `1px solid ${P.hairline}`,
+                            // Shared edge: neighbors collapse their borders.
+                            borderLeftWidth: i === 0 ? 1 : 0,
+                          },
+                          children: tag,
+                        },
+                      })),
+                    },
+                  },
+                ].filter(Boolean),
+              },
+            },
+              art && {
+                type: "div",
+                props: {
+                  style: {
+                    width: ART_W,
+                    height: PANE_H,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    overflow: "hidden",
+                    borderLeft: `1px solid ${P.hairline}`,
+                    backgroundColor: P.bg,
+                  },
+                  children: [
+                    {
+                      type: "img",
+                      props: {
+                        ...artImage(art),
+                        style: { flexShrink: 0 },
+                      },
+                    },
+                  ],
                 },
               },
             ].filter(Boolean),

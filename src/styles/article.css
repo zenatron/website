@@ -54,7 +54,7 @@
   font-family: var(--mono);
   font-size: 13px;
   color: var(--fg) !important;
-  opacity: 0.5;
+  opacity: calc(1 - (1 - 0.5) * var(--fade));
   transition: opacity 150ms ease;
 }
 .a-back:hover,
@@ -78,7 +78,7 @@
 }
 .a-meta span + span::before {
   content: " · ";
-  opacity: 0.6;
+  opacity: calc(1 - (1 - 0.6) * var(--fade));
 }
 .a-foot {
   margin-top: 4rem;

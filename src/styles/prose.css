@@ -226,7 +226,7 @@
 .prose pre .line.diff.add::before { content: "+"; color: var(--c-hue-green); }
 .prose pre .line.diff.remove { background: var(--c-tint-orange); }
 .prose pre .line.diff.remove::before { content: "−"; color: var(--c-hue-orange); }
-.prose pre .line.diff.remove > span { opacity: 0.7; }
+.prose pre .line.diff.remove > span { opacity: calc(1 - (1 - 0.7) * var(--fade)); }
 
 /*
    A file's name, on a tab above its block — set like the window's own

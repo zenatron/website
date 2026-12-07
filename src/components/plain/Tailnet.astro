@@ -37,7 +37,7 @@ import { PEERS } from "@/data/tailnet";
     line-height: 1.7;
     min-width: 10ch;
     font-variant-numeric: tabular-nums;
-    opacity: 0.35;
+    opacity: calc(1 - (1 - 0.35) * var(--fade));
     pointer-events: none;
   }
   .mesh-log {
@@ -54,14 +54,14 @@ import { PEERS } from "@/data/tailnet";
     line-height: 1.7;
     white-space: nowrap;
     text-align: right;
-    opacity: 0.4;
+    opacity: calc(1 - (1 - 0.4) * var(--fade));
     pointer-events: none;
   }
   .mesh-log :global(div:last-child) {
     opacity: 1;
   }
   .mesh-log :global(div:not(:last-child)) {
-    opacity: 0.55;
+    opacity: calc(1 - (1 - 0.55) * var(--fade));
   }
   @media (max-width: 900px) {
     .mesh-log {
@@ -76,7 +76,7 @@ import { PEERS } from "@/data/tailnet";
       display: flex;
       gap: 0.9rem;
       font-size: 10px;
-      opacity: 0.45;
+      opacity: calc(1 - (1 - 0.45) * var(--fade));
     }
   }
 </style>

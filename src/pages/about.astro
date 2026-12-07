@@ -145,7 +145,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
     transform: translateY(-1px);
   }
   .sep {
-    opacity: 0.4;
+    opacity: calc(1 - (1 - 0.4) * var(--fade));
   }
   section {
     margin-top: 4.5rem;
@@ -155,7 +155,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
     font-size: 13px;
     font-weight: 400;
     text-transform: lowercase;
-    opacity: 0.6;
+    opacity: calc(1 - (1 - 0.6) * var(--fade));
   }
   /* Not the lede: scoped, this would outrank the shared .lede spacing. */
   p:not(.lede) {
@@ -236,7 +236,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
   .principles li::before {
     counter-increment: p;
     content: counter(p, decimal-leading-zero) "  ";
-    opacity: 0.4;
+    opacity: calc(1 - (1 - 0.4) * var(--fade));
   }
   @media (max-width: 640px) {
     .side {
