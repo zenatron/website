@@ -69,8 +69,9 @@ export class Field {
   /**
    * On paper a cell's light becomes ink, and dim ink doesn't sink away the
    * way dim light does on a dark ground: half-lit structure turns into
-   * heavy grey. So on a light theme plain cells fade off faster and the
-   * hues are pushed up, which keeps colour as what the eye goes to.
+   * heavy grey, and half-lit colour goes pastel. So on a light theme plain
+   * cells fade off faster and colour holds its strength further down, which
+   * keeps colour as what the eye goes to.
    */
   private paper = false;
   private v = new Float32Array(0);
@@ -215,11 +216,7 @@ export class Field {
         j = (k / this.cols) | 0;
       const t = this.tone[k],
         v = this.v[k];
-      ctx.globalAlpha = !this.paper
-        ? v
-        : t === 0
-          ? v * v * 0.85
-          : Math.min(1, v * 1.2);
+      ctx.globalAlpha = !this.paper ? v : t === 0 ? v ** 1.5 * 0.9 : v ** 0.75;
       ctx.fillStyle = this.colors[t];
       ctx.fillRect(this.ox + i * p, this.oy + j * p, b, b);
       this.v[k] = 0;

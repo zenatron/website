@@ -203,7 +203,13 @@ import { EXHIBITS } from "@/data/exhibits";
     margin: 0.35rem 0 0;
     font-size: 12px;
     letter-spacing: 0.02em;
-    color: var(--h);
+    /* The hues are tuned for the art; on paper a pale one needs some ink in
+       it to read as text. */
+    color: color-mix(
+      in oklab,
+      var(--h),
+      var(--c-text) calc((1 - var(--fade)) * 100%)
+    );
     opacity: calc(1 - (1 - 0.85) * var(--fade));
   }
   .blurb {
