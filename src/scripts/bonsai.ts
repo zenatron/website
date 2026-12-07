@@ -8,8 +8,11 @@
  * the pads' edges than inside, and now and then a sucker low on the trunk.
  * Dragging across the leaves clips them. Watering keeps it growing; let the
  * soil dry and leaves yellow and drop; water too much and it drains out the
- * bottom. Every few minutes it blooms, more the better it's kept, and the
- * petals drift down.
+ * bottom. Every minute and a half it blooms, more the better it's kept, in
+ * colours that change from bloom to bloom, and the petals drift down.
+ *
+ * Clipped back too far, a pad regrows from its branch's tip, so no tree is
+ * ever lost; but a bare tree has nothing to bloom on.
  *
  * Each visitor's tree is their own, kept in this browser, and goes on
  * growing (and drying) while the page is closed.
@@ -35,8 +38,8 @@ const BOTTOM = 10;
 const POT = 16; // the pot's half width
 const STAND = POT + 4;
 
-const BLOOM_EVERY = 240; // s
-const BLOOM_FOR = 50; // s
+const BLOOM_EVERY = 100; // s
+const BLOOM_FOR = 40; // s
 const DRY_AFTER = 420; // s for a full pot to dry out
 const GROWTH = 1.5; // s between leaves, when watered
 const YELLOW_FOR = 16; // s a yellowed leaf hangs on
@@ -55,7 +58,8 @@ type Bit = {
   y: number;
   vx: number;
   vy: number;
-  tone: "green" | "orange" | "rose" | "blue";
+  tone: "green" | "orange" | "rose" | "violet" | "fg" | "blue";
+  petal: boolean;
   v: number;
   landed: number;
   sway: number;
@@ -197,6 +201,8 @@ export function mountBonsai(root: HTMLElement) {
 
   const leaves: Leaf[] = [];
   const at = new Map<number, Leaf>();
+  /** Leaves in each pad's ideal shape, to know a pad gone bare. */
+  const padN = pads.map(() => 0);
   /** How far inside its pad's ideal shape a cell is: under 1 is inside. */
   const ideal = (x: number, y: number, pad: number) => {
     if (pad < 0) return 99;
@@ -229,9 +235,12 @@ export function mountBonsai(root: HTMLElement) {
     const leaf = { x, y, pad, born, yel, wild: isWild(x, y, pad) };
     leaves.push(leaf);
     at.set(k, leaf);
+    if (!leaf.wild) padN[pad]++;
     return leaf;
   }
   function removeLeaf(leaf: Leaf) {
+    if (!at.has(keyOf(leaf.x, leaf.y))) return;
+    if (!leaf.wild) padN[leaf.pad]--;
     at.delete(keyOf(leaf.x, leaf.y));
     const k = leaves.indexOf(leaf);
     if (k >= 0) {
@@ -240,12 +249,34 @@ export function mountBonsai(root: HTMLElement) {
     }
   }
 
-  let idealCount = 0;
+  // The pads' ideal shapes, cell by cell: how many each holds, and their
+  // outline, shown faintly while the shears are in hand.
+  const padIdeal = pads.map(() => 0);
+  const inShape = new Set<number>();
   pads.forEach((p, k) => {
     for (let y = Math.floor(p.cy - p.ry); y <= Math.ceil(p.cy + p.ry); y++)
       for (let x = Math.floor(p.cx - p.rx); x <= Math.ceil(p.cx + p.rx); x++)
-        if (ideal(x, y, k) <= 1 && !trunkAtCell(x, y)) idealCount++;
+        if (ideal(x, y, k) <= 1 && !trunkAtCell(x, y)) {
+          padIdeal[k]++;
+          inShape.add(keyOf(x, y));
+        }
   });
+  const idealCount = padIdeal.reduce((a, n) => a + n, 0);
+  const outline: { x: number; y: number }[] = [];
+  for (const k of inShape) {
+    const x = (k % 128) - 64,
+      y = Math.floor(k / 128) - 32;
+    const edge = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ].some(
+      ([dx, dy]) =>
+        !inShape.has(keyOf(x + dx, y + dy)) && !trunkAtCell(x + dx, y + dy)
+    );
+    if (edge) outline.push({ x, y });
+  }
   const cap = Math.round(idealCount * 1.6) + 30;
 
   const DIRS: [number, number, number][] = [
@@ -260,9 +291,30 @@ export function mountBonsai(root: HTMLElement) {
   ];
   const DIR_SUM = DIRS.reduce((a, d) => a + d[2], 0);
 
+  /**
+   * A pad clipped back to almost nothing buds again from inside its shape,
+   * near the branch tip: the tree always comes back.
+   */
+  function regrow(now: number) {
+    const bare = pads
+      .map((_, k) => k)
+      .filter((k) => padN[k] < padIdeal[k] * 0.3);
+    if (!bare.length) return false;
+    const k = bare[Math.floor(Math.random() * bare.length)];
+    const p = pads[k];
+    for (let tries = 0; tries < 10; tries++) {
+      const x = Math.round(p.cx + (Math.random() - 0.5) * p.rx * 0.9);
+      const y = Math.round(p.cy + (Math.random() - 0.4) * p.ry * 0.9);
+      if (ideal(x, y, k) <= 1 && !trunkAtCell(x, y) && addLeaf(x, y, k, now))
+        return true;
+    }
+    return false;
+  }
+
   /** One new leaf, budding off an old one: true if one grew. */
   function bud(now: number) {
     if (leaves.length >= cap) return false;
+    if ((!leaves.length || Math.random() < 0.45) && regrow(now)) return true;
     // Now and then a sucker, low on the trunk.
     if (Math.random() < 0.025 && tree.low.length) {
       const c = tree.low[Math.floor(Math.random() * tree.low.length)];
@@ -425,7 +477,7 @@ export function mountBonsai(root: HTMLElement) {
     log(moist > 0.95 ? "it’s already wet…" : "watering", true);
   }
 
-  function drop(leaf: Leaf, tone: Bit["tone"]) {
+  function drop(leaf: Leaf, tone: Bit["tone"], petal = false) {
     if (bits.length > 500) bits.shift();
     bits.push({
       x: leaf.x,
@@ -433,6 +485,7 @@ export function mountBonsai(root: HTMLElement) {
       vx: (Math.random() - 0.5) * 1.5,
       vy: 0,
       tone,
+      petal,
       v: tone === "green" ? 0.7 : 0.85,
       landed: 0,
       sway: Math.random() * 6,
@@ -456,17 +509,37 @@ export function mountBonsai(root: HTMLElement) {
   let shed = new Set<number>();
   const phaseNow = () => (Date.now() / 1000) % BLOOM_EVERY;
   const cycleNow = () => Math.floor(Date.now() / 1000 / BLOOM_EVERY);
-  const tidy = () =>
+  /**
+   * How well kept it is: the pads full (most of their shape in leaf) and
+   * neat (little sticking out, nothing yellow). A bare tree scores nothing.
+   */
+  const fullness = () =>
+    clamp(padN.reduce((a, n) => a + n, 0) / (idealCount * 0.7), 0, 1);
+  const neatness = () =>
     leaves.length
       ? 1 - leaves.filter((l) => l.wild || l.yel).length / leaves.length
-      : 1;
-  const health = () => (moist > 0.12 ? 1 : 0.25) * (0.3 + 0.7 * tidy());
+      : 0;
+  const shape = () => fullness() * neatness();
+  const health = () => (moist > 0.12 ? 1 : 0.25) * (0.15 + 0.85 * shape());
+  /** This bloom's colours: one or two, picked by the cycle. */
+  const PALETTES: Bit["tone"][][] = [
+    ["rose"],
+    ["rose", "fg"],
+    ["violet", "fg"],
+    ["rose", "violet"],
+    ["fg"],
+    ["violet"],
+  ];
+  const hueOf = (l: Leaf, c: number) => {
+    const pal = PALETTES[Math.floor(hash(c, 0, 41) * PALETTES.length)];
+    return pal[Math.floor(hash(l.x, l.y, c * 13 + 4) * pal.length)];
+  };
   const blossomsIn = (cycle: number) => (leaf: Leaf) =>
     !leaf.wild &&
     !leaf.yel &&
-    hash(leaf.x, leaf.y, cycle * 13 + 1) < 0.26 * bloomHealth;
-  const openAt = (l: Leaf, c: number) => 3 + hash(l.x, l.y, c * 13 + 2) * 16;
-  const closeAt = (l: Leaf, c: number) => 30 + hash(l.x, l.y, c * 13 + 3) * 18;
+    hash(leaf.x, leaf.y, cycle * 13 + 1) < 0.32 * bloomHealth;
+  const openAt = (l: Leaf, c: number) => 2 + hash(l.x, l.y, c * 13 + 2) * 12;
+  const closeAt = (l: Leaf, c: number) => 24 + hash(l.x, l.y, c * 13 + 3) * 14;
 
   // ── Catching up on time away ──
 
@@ -512,7 +585,9 @@ export function mountBonsai(root: HTMLElement) {
   let budTimer = 0;
   let dryTimer = 0;
   let countsTimer = 0;
-  let gesture: { leaves: number; wild: number } | null = null;
+  let gesture: { leaves: number; wild: number; warned: boolean } | null = null;
+  /** How much of the pads' outline shows: up while the shears are held. */
+  let guide = 0;
 
   run({
     step(dt, t) {
@@ -544,6 +619,7 @@ export function mountBonsai(root: HTMLElement) {
         glide(shears, shears.rx, shears.ry, dt);
         shears.open = 0;
       }
+      guide = clamp(guide + (shears.held ? dt * 4 : -dt * 1.5), 0, 1);
 
       for (let k = drops.length - 1; k >= 0; k--) {
         const d = drops[k];
@@ -590,7 +666,10 @@ export function mountBonsai(root: HTMLElement) {
         if (budTimer <= 0) {
           bud(now);
           budTimer =
-            (GROWTH / (0.3 + Math.min(1, moist))) * (0.6 + Math.random() * 0.8);
+            (GROWTH / (0.3 + Math.min(1, moist))) *
+            (0.6 + Math.random() * 0.8) *
+            // A tree cut back hard pushes out leaves faster, to recover.
+            (0.3 + 0.7 * fullness());
         }
       }
 
@@ -632,7 +711,11 @@ export function mountBonsai(root: HTMLElement) {
           log(
             n > 0
               ? `it’s blooming: ${n} blossoms`
-              : "it tried to bloom, but it’s struggling",
+              : fullness() < 0.4
+                ? "too bare to bloom: let the pads fill out"
+                : moist <= 0.12
+                  ? "too dry to bloom: water it"
+                  : "it tried to bloom, but it’s struggling",
             true
           );
         }
@@ -643,7 +726,7 @@ export function mountBonsai(root: HTMLElement) {
           if (shed.has(k) || !blossomsIn(cycle)(l)) continue;
           if (phase > closeAt(l, cycle)) {
             shed.add(k);
-            drop(l, "rose");
+            drop(l, hueOf(l, cycle), true);
           }
         }
       }
@@ -656,7 +739,7 @@ export function mountBonsai(root: HTMLElement) {
           if (b.landed > 5) bits.splice(k, 1);
           continue;
         }
-        const petal = b.tone === "rose";
+        const petal = b.petal;
         b.vy = Math.max(petal ? -2.4 : -7, b.vy - (petal ? 3 : 14) * dt);
         b.vx +=
           ((petal
@@ -681,7 +764,7 @@ export function mountBonsai(root: HTMLElement) {
         const until = BLOOM_EVERY - phase;
         setCounts([
           [leaves.length, "leaves"],
-          [`${Math.round(tidy() * 100)}%`, "tidy"],
+          [`${Math.round(shape() * 100)}%`, "shape"],
           [
             moist > 1
               ? "soaked"
@@ -770,6 +853,13 @@ export function mountBonsai(root: HTMLElement) {
         cycle = cycleNow(),
         blooming = phase < BLOOM_FOR;
       const blossom = blossomsIn(cycle);
+      // With the shears in hand, the pads' ideal outline shows faintly and
+      // whatever sticks out of it pulses, to show what to clip.
+      if (guide > 0.01) {
+        for (const c of outline)
+          if (!at.has(keyOf(c.x, c.y))) put(c.x, c.y, 0.3 * guide, "green");
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 5);
       for (const l of leaves) {
         if (
           blooming &&
@@ -778,7 +868,8 @@ export function mountBonsai(root: HTMLElement) {
           phase >= openAt(l, cycle)
         ) {
           const open = clamp((phase - openAt(l, cycle)) / 1.5, 0, 1);
-          put(l.x, l.y, 0.5 + 0.5 * open, "rose");
+          const hue = hueOf(l, cycle);
+          put(l.x, l.y, (hue === "fg" ? 0.55 : 0.5) + 0.45 * open, hue);
           continue;
         }
         if (l.yel) {
@@ -793,7 +884,10 @@ export function mountBonsai(root: HTMLElement) {
             (l.wild ? 0.78 : 1) *
             (0.45 + 0.55 * young) +
           breeze;
-        put(l.x, l.y, v, "green");
+        // Strays glow gold while the shears are out: those are the ones to clip.
+        if (l.wild && guide > 0.3)
+          put(l.x, l.y, (0.55 + 0.4 * pulse) * guide, "gold");
+        else put(l.x, l.y, v, "green");
       }
 
       // The tools draw over everything, so one carried over the tree stays in view.
@@ -921,11 +1015,17 @@ export function mountBonsai(root: HTMLElement) {
           phaseNow() < BLOOM_FOR &&
           blossomsIn(cycleNow())(leaf) &&
           !shed.has(keyOf(leaf.x, leaf.y));
-        drop(leaf, blooming ? "rose" : leaf.yel ? "orange" : "green");
+        if (blooming) drop(leaf, hueOf(leaf, cycleNow()), true);
+        else drop(leaf, leaf.yel ? "orange" : "green");
         clipped++;
         if (gesture) {
           gesture.leaves++;
           if (leaf.wild || leaf.yel) gesture.wild++;
+          const tame = gesture.leaves - gesture.wild;
+          if (!gesture.warned && tame >= 8) {
+            gesture.warned = true;
+            log("that’s the canopy: clip only what sticks out of the outline");
+          }
         }
       }
   }
@@ -958,7 +1058,7 @@ export function mountBonsai(root: HTMLElement) {
         shears.x = p.x + 2.5;
         shears.y = p.y;
         shears.open = 1;
-        gesture = { leaves: 0, wild: 0 };
+        gesture = { leaves: 0, wild: 0, warned: false };
         last = p;
         clipAt(p.x, p.y);
       }
@@ -996,10 +1096,11 @@ export function mountBonsai(root: HTMLElement) {
         shears.held = false;
         if (gesture && gesture.leaves) {
           const tame = gesture.leaves - gesture.wild;
+          const pct = `shape ${Math.round(shape() * 100)}%`;
           log(
             tame > gesture.wild && tame > 4
-              ? `snip: ${gesture.leaves} leaves, most from the canopy. careful`
-              : `snip: ${gesture.leaves} ${gesture.leaves === 1 ? "leaf" : "leaves"}, tidy ${Math.round(tidy() * 100)}%`,
+              ? `snip: ${gesture.leaves} leaves, mostly canopy. ${pct}, it’ll grow back`
+              : `snip: ${gesture.leaves} ${gesture.leaves === 1 ? "leaf" : "leaves"}, ${pct}`,
             true
           );
         }
