@@ -3,11 +3,9 @@
  * on the shelf beside it, each brewed its own way.
  *
  * The oolongs and the jasmine go in a glass gaiwan, gongfu style: many
- * short steeps of the same leaves, which unfurl a little more each time,
- * with the colour peaking around the third and fading after. The first
- * steep of an oolong is a rinse, and it goes over the tea pet. Assam and
- * Earl Grey steep in a glass mug, a bag or a basket you lift out; matcha
- * is whisked in a bowl.
+ * short steeps of the same leaves, which unfurl a little more each time.
+ * Assam and Earl Grey steep in a glass mug, a bag or a basket you lift
+ * out; matcha whisks itself up in a bowl.
  *
  * The kettle tells its heat the old way, by its bubbles: shrimp eyes, crab
  * eyes, fish eyes, then a rolling boil. Cups left standing go cold, and
@@ -40,7 +38,7 @@ type Tea = {
   deep: number;
   /** The tin: its body and the band on its label. */
   tin: [number, Tone];
-  /** Gaiwan: seconds per steep, from the first (a rinse, if 0). */
+  /** Gaiwan: seconds per steep, from the first. */
   steeps?: number[];
   /** Mug: seconds for a good cup; past twice that, stewed. */
   ideal?: number;
@@ -59,7 +57,7 @@ const TEAS: Tea[] = [
     tone: "gold",
     deep: 0.5,
     tin: [0.62, "green"],
-    steeps: [0, 20, 25, 30, 40, 50, 65, 80, 100],
+    steeps: [20, 25, 30, 40, 50, 65, 80, 100],
     leaf: "rolled",
     notes: [
       "orchid, and something buttery",
@@ -77,7 +75,7 @@ const TEAS: Tea[] = [
     tone: "gold",
     deep: 0.72,
     tin: [0.4, "orange"],
-    steeps: [0, 20, 25, 30, 40, 55, 70, 90],
+    steeps: [20, 25, 30, 40, 55, 70, 90],
     leaf: "rolled",
     flower: "orange",
     notes: [
@@ -156,6 +154,8 @@ const stageOf = (T: number) =>
 
 const COLD = 40; // °C a cup's gone cold at
 const ROOM = 22;
+/** How far the kettle's columns drop per cell, tipped all the way. */
+const TIP = 0.55;
 
 // ── The scene, in cells ──
 const SW = 74;
@@ -173,14 +173,13 @@ const PET = { x: 67, y: TRAY - 1 };
 
 type Liquid = { level: number; strength: number; temp: number };
 type Saved = {
-  v: 1;
+  v: 2;
   tea: string;
   steep: number;
   unfurl: number;
   vessel: Liquid & {
     since: number;
     bag: boolean;
-    milk: boolean;
     foam: number;
     powder: boolean;
   };
@@ -203,7 +202,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
   const kept = store<Saved>("pvish:tea");
   const saved = preview ? null : kept.load();
-  const fresh = !saved || saved.v !== 1;
+  const fresh = !saved || saved.v !== 2;
   const nowS = () => Date.now() / 1000;
   const start = nowS();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -213,7 +212,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   let steep = fresh ? 0 : saved.steep;
   let unfurl = fresh ? 0 : saved.unfurl;
   const vessel = fresh
-    ? { ...empty(), since: 0, bag: true, milk: false, foam: 0, powder: true }
+    ? { ...empty(), since: 0, bag: true, foam: 0, powder: true }
     : saved.vessel;
   let pitcher: Liquid = fresh ? empty() : saved.pitcher;
   let cups: Liquid[] = fresh ? [0, 1, 2].map(empty) : saved.cups;
@@ -281,7 +280,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   /** The kettle: where it is, where it rests, how far it's tipped. */
   const kp = { x: HOME.x, y: HOME.y, held: false, tilt: 0 };
   /** The whisk, for matcha. */
-  const whisk = { x: VX + 11, y: TRAY - 1, held: false, lastX: 0, dir: 0 };
+  const whisk = { x: VX + 11, y: TRAY - 1 };
   type Pour = {
     from: { x: number; y: number };
     to: Liquid | "pet" | "tray";
@@ -302,7 +301,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   let pitcherPour = -1; // which cup the pitcher is filling, -1 none
   let pitcherWait = 0;
   let lidOn = false;
-  let held: "kettle" | "whisk" | null = null;
+  let held: "kettle" | null = null;
   let grab = { dx: 0, dy: 0 };
   let pointer = { x: -99, y: -99 };
 
@@ -317,16 +316,13 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       ? tea.steeps![Math.min(steep, tea.steeps!.length - 1)] || 6
       : (tea.ideal ?? 40);
   /** How much the leaves have left to give this steep: peaking at the third, fading after. */
-  const giveOf = (k: number) => {
+  const giveOf = (j: number) => {
     if (tea.vessel !== "gaiwan") return 1;
     const n = tea.steeps!.length;
-    const rinse = tea.steeps![0] === 0 ? 1 : 0;
-    const j = k - rinse;
-    if (j < 0) return 0.25;
     return clamp(
       0.75 +
         0.25 * Math.sin(Math.min(j, 2) * 0.8) -
-        Math.max(0, j - 2) * (0.75 / (n - rinse - 2)),
+        Math.max(0, j - 2) * (0.75 / (n - 2)),
       0.08,
       1
     );
@@ -341,7 +337,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       ...empty(),
       since: 0,
       bag: true,
-      milk: false,
       foam: 0,
       powder: true,
     });
@@ -420,28 +415,17 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       temp: vessel.temp - 4,
       tone: tea.tone,
     });
-    const rinse = tea.steeps![steep] === 0;
     const w = want();
     if (!preview) {
-      if (rinse)
-        log("a quick rinse to wake the leaves: over the tea pet", true);
-      else {
-        const k = steep - (tea.steeps![0] === 0 ? 1 : 0);
-        const note = tea.notes[Math.min(k, tea.notes.length - 1)];
-        const how =
-          t > w * 1.8
-            ? ", and bitter: it sat too long"
-            : t < w * 0.4
-              ? ", thin: too quick"
-              : "";
-        log(`steep ${k + 1}, ${Math.round(t)}s: ${note}${how}`, true);
-      }
+      const note = tea.notes[Math.min(steep, tea.notes.length - 1)];
+      const how = t > w * 3 ? ", a bit bitter" : t < w * 0.4 ? ", thin" : "";
+      log(`steep ${steep + 1}: ${note}${how}`, true);
     }
     vessel.level = 0;
     vessel.strength = 0;
     vessel.since = 0;
     pitcherWait = 1.5;
-    pitcherPour = rinse ? 99 : 0;
+    pitcherPour = 0;
     steep++;
     if (steep >= tea.steeps!.length && !preview)
       log(`the ${tea.name.toLowerCase()} is spent after ${steep} steeps`, true);
@@ -457,7 +441,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       w = want();
     if (!preview)
       log(
-        t > w * 2
+        t > w * 3
           ? `${Math.round(t)}s: stewed, it's gone bitter`
           : t < w * 0.5
             ? `${Math.round(t)}s: weak, but it's tea`
@@ -467,20 +451,8 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     return true;
   }
 
-  function addMilk() {
-    if (tea.vessel !== "mug" || vessel.level < 0.2 || vessel.milk) return false;
-    vessel.milk = true;
-    into(vessel, 0.08, vessel.strength * 0.85, 8);
-    if (!preview) log("a splash of milk", true);
-    return true;
-  }
-
   function sip(target: Liquid, name: string) {
     if (target.level < 0.05) return false;
-    if (target.temp > 85) {
-      if (!preview) log(`${name || "it"}: too hot to sip yet`);
-      return true;
-    }
     // Gone cold: nobody drinks that. It goes over the tea pet.
     if (target.temp < COLD) {
       toPet(target.level);
@@ -510,12 +482,12 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     if (on && kettle.temp < goal)
       kettle.temp = Math.min(goal, kettle.temp + dt * 0.4);
     const s = stageOf(kettle.temp);
-    if (s > stage && on && !preview) log(`the kettle: ${STAGES[s][1]}`, s >= 2);
+    if (s > stage && on && !preview && s >= 2)
+      log(`the kettle: ${STAGES[s][1]}`);
     stage = s;
     if (kettle.water < 0.15 && on) {
       kettle.water = 1;
       kettle.temp = Math.min(kettle.temp, 55);
-      if (!preview) log("refilled the kettle");
     }
   }
 
@@ -539,8 +511,13 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     cool(vessel, dt, tea.vessel === "gaiwan" ? 200 : 260);
     cool(pitcher, dt, 160);
     cups.forEach((c) => cool(c, dt, 70));
-    if (tea.vessel === "bowl" && vessel.foam > 0 && !whisk.held)
-      vessel.foam = Math.max(0, vessel.foam - dt * 0.004);
+    // Matcha: once it's wet, the whisk works it up to a foam by itself.
+    if (tea.vessel === "bowl" && vessel.level > 0.2 && vessel.foam < 1) {
+      const was = vessel.foam;
+      vessel.foam = Math.min(1, vessel.foam + dt * 0.22);
+      if (was < 1 && vessel.foam >= 1 && !preview)
+        log("whisked to a fine foam: ready", true);
+    }
   }
 
   function catchUp(sec: number) {
@@ -565,10 +542,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     if (tea.vessel === "mug" && vessel.bag && vessel.level > 0.2) {
       vessel.strength = 1.2;
       bits.push("the bag stayed in: it's stewed");
-    }
-    if (tea.vessel === "bowl" && vessel.foam > 0) {
-      vessel.foam = 0;
-      bits.push("the foam on the matcha settled");
     }
     if (sec > 45 && !preview)
       log(
@@ -615,6 +588,11 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   }
   let autoPour = 0;
 
+  /** Where the kettle's spout tip sits when tipped to pour. */
+  function spoutTip() {
+    return { x: kp.x + 13, y: kp.y - 7 + Math.round(TIP * 8) };
+  }
+
   // ── The loop ──
 
   let countsTimer = 0;
@@ -632,7 +610,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         }
 
         // The kettle tips when its spout is over the vessel, and pours.
-        const spout = { x: kp.x + 12, y: kp.y - 9 };
+        const spout = spoutTip();
         const mouth =
           tea.vessel === "mug"
             ? [VX - 4, VX + 4]
@@ -646,7 +624,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
           spout.x >= mouth[0] - 1 &&
           spout.x <= mouth[1] + 2 &&
           spout.y <= rim - 1 &&
-          spout.y >= rim - 16;
+          spout.y >= rim - 9;
         kp.tilt += ((over ? 1 : 0) - kp.tilt) * Math.min(1, dt * 8);
         if (
           over &&
@@ -656,19 +634,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
           decanting <= 0
         ) {
           const amt = dt * 0.45;
-          if (vessel.level < 0.02) {
-            vessel.temp = kettle.temp;
-            if (!preview) {
-              const d = kettle.temp - tea.temp;
-              if (d < -12)
-                log(`only ${Math.round(kettle.temp)}°C: it'll be thin`, true);
-              else if (d > 8)
-                log(
-                  `${Math.round(kettle.temp)}°C is hot for ${tea.name.toLowerCase()}: it'll turn bitter`,
-                  true
-                );
-            }
-          }
+          if (vessel.level < 0.02) vessel.temp = kettle.temp;
           into(vessel, amt, vessel.strength * 0.6, kettle.temp);
           kettle.water = Math.max(0, kettle.water - amt * 0.18);
           lidOn = false;
@@ -693,21 +659,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         if (pitcherPour >= 0 && !pours_.some((p) => p.to === pitcher)) {
           pitcherWait -= dt;
           if (pitcherWait <= 0 && pitcher.level > 0.02) {
-            if (pitcherPour === 99) {
-              pours_.push({
-                from: { x: PITCHER.x + 3, y: PITCHER.y - 7 },
-                to: "pet",
-                tx: PET.x + 2,
-                ty: PET.y - 2,
-                left: 1,
-                amt: pitcher.level,
-                strength: pitcher.strength,
-                temp: pitcher.temp,
-                tone: tea.tone,
-              });
-              Object.assign(pitcher, empty());
-              pitcherPour = -1;
-            } else {
+            {
               if (pitcherPour === 0) clearCold();
               const k = pitcherPour;
               const share = pitcher.level / (3 - k);
@@ -796,22 +748,21 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         countsTimer -= dt;
         if (countsTimer <= 0 && !preview) {
           countsTimer = 0.5;
+          // What the tea needs next, in a word or two.
           const st =
-            tea.vessel === "gaiwan"
-              ? steep >= tea.steeps!.length
-                ? "spent"
-                : tea.steeps![steep] === 0
-                  ? "rinse next"
-                  : `steep ${steep + (tea.steeps![0] === 0 ? 0 : 1)}`
-              : tea.vessel === "mug"
-                ? vessel.level < 0.2
-                  ? "empty mug"
-                  : vessel.bag
-                    ? `${Math.round(steepTime())}s steeping`
+            tea.vessel === "gaiwan" && steep >= tea.steeps!.length
+              ? "spent"
+              : vessel.level < 0.2
+                ? "add water"
+                : tea.vessel === "bowl"
+                  ? vessel.foam < 1
+                    ? "whisking"
                     : "ready"
-                : vessel.level < 0.2
-                  ? "dry bowl"
-                  : `${Math.round(vessel.foam * 100)}% foam`;
+                  : tea.vessel === "mug" && !vessel.bag
+                    ? "ready"
+                    : steepTime() >= want()
+                      ? "ready"
+                      : `${Math.round(want() - steepTime())}s`;
           setCounts([
             [tea.name, ""],
             [st, ""],
@@ -908,7 +859,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         else if (tea.vessel === "mug") drawMug(put, top, liq, t);
         else drawBowl(put, top, t);
 
-        // Pitcher and cups (the gaiwan's), or the milk jug (Assam's).
+        // The pitcher and cups, for the gaiwan.
         if (tea.vessel === "gaiwan") {
           glassShape(
             PITCHER.x - 3,
@@ -926,15 +877,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
             if (c.level > 0.05 && c.temp < COLD)
               put(x + 1, TRAY - 2, 0.2, "blue");
           });
-        } else if (tea.vessel === "mug") {
-          // A small milk jug.
-          const x = VX + 11;
-          for (let j = 0; j < 5; j++)
-            for (let i = 0; i < 4; i++)
-              put(x + i, TRAY - 5 + j, j === 0 ? 0.5 : 0.75 - i * 0.05);
-          put(x + 4, TRAY - 4, 0.55);
-          put(x + 4, TRAY - 2, 0.55);
-          put(x - 1, TRAY - 5, 0.6);
         }
 
         // The tea pet: a clay toad, darkening with every pour.
@@ -972,7 +914,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       save() {
         if (preview) return;
         kept.save({
-          v: 1,
+          v: 2,
           tea: tea.id,
           steep,
           unfurl,
@@ -1029,18 +971,10 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     const X = Math.round(kp.x),
       B = Math.round(kp.y);
     const tilt = kp.tilt;
-    // Tipped: everything rotates a little about the base's right corner.
-    const rot = (x: number, y: number) => {
-      const a = -tilt * 0.55;
-      const ox = X + 9,
-        oy = B;
-      const dx = x - ox,
-        dy = y - oy;
-      return [
-        ox + dx * Math.cos(a) - dy * Math.sin(a),
-        oy + dx * Math.sin(a) + dy * Math.cos(a),
-      ] as const;
-    };
+    // Tipped forward: each column drops by how far right it is, so the
+    // spout dips and the handle lifts, and the pixels stay whole.
+    const rot = (x: number, y: number) =>
+      [x, y + Math.round(tilt * TIP * (x - (X + 4)))] as const;
     const P = (x: number, y: number, v: number, tone: Tone = "fg") => {
       const [rx, ry] = rot(x, y);
       (kp.held ? top : put)(rx, ry, v, tone);
@@ -1095,14 +1029,14 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     for (let k = 0; k < 4; k++) P(X + W + k, B - 4 - k, 0.5);
     P(X + 4, B - H, 0.6);
     P(X + 4, B - H - 1, 0.5);
-    // Pouring: a thin stream from the spout down.
+    // Pouring: a thin stream falling straight from the spout's tip.
     if (tilt > 0.6 && kp.held) {
-      const [sx, sy] = rot(X + W + 4, B - 8);
+      const [sx, sy] = rot(X + W + 3, B - 7);
       const floor =
         TRAY -
-        (tea.vessel === "mug" ? 4 + vessel.level * 8 : 3 + vessel.level * 4);
-      for (let y = sy + 1; y < floor; y++)
-        top(sx + (y - sy) * 0.15, y, 0.5, "blue");
+        (tea.vessel === "mug" ? 2 + vessel.level * 9 : 3 + vessel.level * 4);
+      for (let y = Math.round(sy) + 1; y < floor; y++)
+        top(sx + 1, y, 0.5, "blue");
     }
   }
 
@@ -1203,15 +1137,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
           continue;
         }
         const c = liq(vessel, tea.tone, tea.deep);
-        // Milk: pale clouds through it, settling to an even tan.
-        const cloud =
-          vessel.milk && hash(i + Math.floor(t * 0.5), j, 30) < 0.35;
-        put(
-          left + i,
-          y0 + j,
-          cloud ? c.v * 0.7 + 0.15 : vessel.milk ? c.v * 0.85 : c.v,
-          cloud ? "fg" : c.tone
-        );
+        put(left + i, y0 + j, c.v, c.tone);
       }
     }
     for (let i = -1; i <= W; i++) put(left + i, y0 + 11, 0.6);
@@ -1294,9 +1220,13 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     } else if (vessel.powder)
       for (let i = 3; i < w - 3; i++) put(left + i, y0 - 1, 0.75, "green");
     // The whisk: bamboo, tines down, standing to the right until it's picked up.
-    const X = Math.round(whisk.x),
-      B = Math.round(whisk.y);
-    const P = whisk.held ? top : put;
+    // Whisking: in the bowl, quick strokes side to side, until it foams.
+    const working = vessel.level > 0.2 && vessel.foam < 1;
+    const X = working
+        ? VX + Math.round(Math.sin(t * (still ? 0 : 14)) * 3)
+        : Math.round(whisk.x),
+      B = working ? TRAY - 3 : Math.round(whisk.y);
+    const P = working ? top : put;
     for (let j = 0; j < 5; j++) P(X, B - 6 - j, 0.55, "gold");
     for (let j = 0; j < 5; j++)
       for (let i = -1; i <= 1; i++)
@@ -1351,17 +1281,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         y >= TRAY - 5 &&
         y <= TRAY
     );
-  const onJug = (x: number, y: number) =>
-    tea.vessel === "mug" &&
-    x >= VX + 10 &&
-    x <= VX + 16 &&
-    y >= TRAY - 6 &&
-    y <= TRAY;
-  const onWhisk = (x: number, y: number) =>
-    tea.vessel === "bowl" &&
-    Math.abs(x - whisk.x) <= 2 &&
-    y >= whisk.y - 11 &&
-    y <= whisk.y;
   const onPet = (x: number, y: number) =>
     x >= PET.x - 3 && x <= PET.x + 7 && y >= PET.y - 4 && y <= PET.y;
 
@@ -1386,16 +1305,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         grab = { dx: kp.x - p.x, dy: kp.y - p.y };
         return;
       }
-      if (onWhisk(p.x, p.y)) {
-        if (vessel.level < 0.2) {
-          log("water first: then whisk", true);
-          return;
-        }
-        held = "whisk";
-        whisk.held = true;
-        whisk.lastX = p.x;
-        grab = { dx: whisk.x - p.x, dy: whisk.y - p.y };
-      }
     },
     move(px, py) {
       const p = toScene(px, py);
@@ -1403,32 +1312,15 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       if (held === "kettle") {
         kp.x = clamp(p.x + grab.dx, -10, SW);
         kp.y = clamp(p.y + grab.dy, 4, HOME.y);
-      } else if (held === "whisk") {
-        whisk.x = clamp(p.x + grab.dx, VX - 5, VX + 5);
-        whisk.y = clamp(p.y + grab.dy, TRAY - 4, TRAY - 1);
-        // Whisking is quick strokes back and forth: each turn adds foam.
-        const dx = whisk.x - whisk.lastX;
-        const dir = Math.sign(dx);
-        if (dir && dir !== whisk.dir && Math.abs(dx) > 0.3) {
-          whisk.dir = dir;
-          const was = vessel.foam;
-          vessel.foam = Math.min(1, vessel.foam + 0.035);
-          if (was < 1 && vessel.foam >= 1)
-            log("a fine foam, no big bubbles: ready", true);
-          else if (was < 0.5 && vessel.foam >= 0.5)
-            log("froth coming up: keep going, quick and light");
-        }
-        whisk.lastX = whisk.x;
       }
       const c = f.canvas.style;
       c.cursor = held
         ? "grabbing"
-        : onKettle(p.x, p.y) || onWhisk(p.x, p.y)
+        : onKettle(p.x, p.y)
           ? "grab"
           : tinUnder(p.x, p.y) >= 0 ||
               onVessel(p.x, p.y) ||
               cupUnder(p.x, p.y) >= 0 ||
-              onJug(p.x, p.y) ||
               onPet(p.x, p.y)
             ? "pointer"
             : "default";
@@ -1445,13 +1337,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         held = null;
         return;
       }
-      if (held === "whisk") {
-        whisk.held = false;
-        whisk.x = VX + 11;
-        whisk.y = TRAY - 1;
-        held = null;
-        return;
-      }
       if (moved) return;
       const k = tinUnder(p.x, p.y);
       if (k >= 0) {
@@ -1460,11 +1345,6 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         return;
       }
       if (onBag(p.x, p.y) && liftBag()) return;
-      if (onJug(p.x, p.y)) {
-        if (!addMilk())
-          log(vessel.milk ? "milk's in" : "tea first, then milk", true);
-        return;
-      }
       const c = cupUnder(p.x, p.y);
       if (c >= 0) {
         if (!sip(cups[c], `cup ${c + 1}`))
@@ -1493,15 +1373,13 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
           else if (vessel.bag) liftBag();
           else if (sip(vessel, tea.name) && vessel.level < 0.05) {
             vessel.bag = true;
-            vessel.milk = false;
             vessel.since = 0;
             log(`another ${tea.name}? the kettle's on`);
           }
         } else {
           if (vessel.level < 0.2)
             log("pour water from the kettle, then whisk", true);
-          else if (vessel.foam < 0.6)
-            log("whisk it first: grab the whisk, quick strokes", true);
+          else if (vessel.foam < 1) log("still whisking", true);
           else if (sip(vessel, "the matcha") && vessel.level < 0.05) {
             Object.assign(vessel, { foam: 0, powder: true, strength: 0 });
             log("two more scoops, sifted", true);
