@@ -301,6 +301,8 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   let pitcherPour = -1; // which cup the pitcher is filling, -1 none
   let pitcherWait = 0;
   let lidOn = false;
+  let petPour = 0; // s of the kettle pouring over the pet, this pour
+  let petWet = 0; // 1 just poured over, drying to 0
   let held: "kettle" | null = null;
   let grab = { dx: 0, dy: 0 };
   let pointer = { x: -99, y: -99 };
@@ -625,7 +627,35 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
           spout.x <= mouth[1] + 2 &&
           spout.y <= rim - 1 &&
           spout.y >= rim - 9;
-        kp.tilt += ((over ? 1 : 0) - kp.tilt) * Math.min(1, dt * 8);
+        // Or over the tea pet: hot water poured over it, to warm it and wake it.
+        const overPet =
+          kp.held &&
+          spout.x >= PET.x - 2 &&
+          spout.x <= PET.x + 6 &&
+          spout.y <= PET.y - 5 &&
+          spout.y >= PET.y - 14;
+        kp.tilt += ((over || overPet ? 1 : 0) - kp.tilt) * Math.min(1, dt * 8);
+        if (overPet && kp.tilt > 0.6 && kettle.water > 0.02) {
+          const amt = dt * 0.45;
+          kettle.water = Math.max(0, kettle.water - amt * 0.18);
+          // Plain water darkens it less than tea, but it all soaks in.
+          toPet(amt * 0.5);
+          petPour += dt;
+          petWet = 1;
+        } else if (petPour > 0) {
+          if (petPour > 0.4) {
+            pours++;
+            if (!preview)
+              log(
+                kettle.temp > 70
+                  ? "hot water over the tea pet: it steams, and drinks it in"
+                  : "lukewarm water over the tea pet",
+                true
+              );
+          }
+          petPour = 0;
+        }
+        petWet = Math.max(0, petWet - dt * 0.12);
         if (
           over &&
           kp.tilt > 0.6 &&
@@ -724,6 +754,8 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
             TRAY - (tea.vessel === "mug" ? 13 : 9),
             (vessel.temp - 55) / 40,
           ]);
+        if (petWet > 0.3 && kettle.temp > 70)
+          hot.push([PET.x + 2, PET.y - 3, petWet * 0.8]);
         cups.forEach((c, k) => {
           if (c.level > 0.05 && c.temp > 50)
             hot.push([CUPX[k] + 1, TRAY - 5, (c.temp - 50) / 40]);
@@ -1032,9 +1064,11 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     // Pouring: a thin stream falling straight from the spout's tip.
     if (tilt > 0.6 && kp.held) {
       const [sx, sy] = rot(X + W + 3, B - 7);
-      const floor =
-        TRAY -
-        (tea.vessel === "mug" ? 2 + vessel.level * 9 : 3 + vessel.level * 4);
+      const onPet = sx + 1 >= PET.x - 2 && sx + 1 <= PET.x + 6;
+      const floor = onPet
+        ? PET.y - 3
+        : TRAY -
+          (tea.vessel === "mug" ? 2 + vessel.level * 9 : 3 + vessel.level * 4);
       for (let y = Math.round(sy) + 1; y < floor; y++)
         top(sx + 1, y, 0.5, "blue");
     }
@@ -1234,14 +1268,17 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   }
 
   function drawPet(put: Put) {
-    // Raw clay at first; each pour soaks in and darkens it, and it takes a shine.
-    const v = 0.4 + patina * 0.45;
+    // Raw clay at first; each pour soaks in and darkens it, and it takes a
+    // shine. Just poured over, it's wet: darker, and glistening.
+    const v = (0.4 + patina * 0.45) * (1 - petWet * 0.22);
     const tone: Tone = patina > 0.35 ? "ember" : "orange";
     const shape = ["..##.##..", ".#######.", "#########"];
     shape.forEach((r, j) =>
       [...r].forEach((c, i) => {
         if (c !== "#") return;
-        const shine = patina > 0.5 && j === 1 && i === 3;
+        const shine =
+          (patina > 0.5 && j === 1 && i === 3) ||
+          (petWet > 0.25 && hash(i, j, 50) < petWet * 0.3);
         put(
           PET.x - 2 + i,
           PET.y - 2 + j,
