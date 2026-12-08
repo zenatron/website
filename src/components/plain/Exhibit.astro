@@ -295,12 +295,14 @@ const { name, hue } = Astro.props;
   :global(:root[data-ex-mode="watch"][data-ex-awake]) .ex-watching {
     opacity: 1;
   }
-  .ex-intro,
+  /* The card and motto fade themselves, not their wrapper: an ancestor
+     mid-fade would hand the glass an empty backdrop, dark till it lands. */
+  .ex-intro > *,
   .ex-stats,
   .ex-log {
     transition: opacity 600ms ease;
   }
-  :global(:root[data-ex-mode="watch"]) .ex-intro,
+  :global(:root[data-ex-mode="watch"]) .ex-intro > *,
   :global(:root[data-ex-mode="watch"]) .ex-stats,
   :global(:root[data-ex-mode="watch"]) .ex-log {
     opacity: 0;
