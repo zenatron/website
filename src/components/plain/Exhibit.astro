@@ -6,6 +6,7 @@
  * script (scripts/hive.ts, scripts/bonsai.ts) the page mounts on it.
  *
  * Anything marked [data-avoid] keeps the art from lighting cells under it.
+ * The log doesn't: it floats over the scene, haloed in the ground colour.
  */
 interface Props {
   name: string;
@@ -18,7 +19,7 @@ const { name, hue } = Astro.props;
 <main class="exhibit" data-exhibit={name} style={`--h: var(--c-hue-${hue})`}>
   <canvas></canvas>
   <div class="ex-stats" aria-hidden="true" data-ex-stats data-avoid></div>
-  <div class="ex-log" aria-hidden="true" data-ex-log data-avoid></div>
+  <div class="ex-log" aria-hidden="true" data-ex-log></div>
   <header class="ex-intro" data-ex-intro>
     <p class="motto" data-avoid><slot name="motto" /><span class="cursor" aria-hidden="true"></span></p>
     <div class="ex-card" data-avoid>
@@ -89,6 +90,10 @@ const { name, hue } = Astro.props;
     text-align: right;
     opacity: calc(1 - (1 - 0.45) * var(--fade));
     pointer-events: none;
+    text-shadow:
+      0 0 2px var(--ground),
+      0 0 4px var(--ground),
+      0 0 8px var(--ground);
   }
   .ex-log :global(div:not(:last-child)) {
     opacity: calc(1 - (1 - 0.55) * var(--fade));
