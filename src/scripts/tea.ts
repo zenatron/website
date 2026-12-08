@@ -16,10 +16,14 @@ import {
   Field,
   clamp,
   counts,
+  currentMode,
   drag,
   fmtAway,
+  goals,
   hash,
+  introRect,
   logger,
+  onMode,
   onTheme,
   run,
   store,
@@ -200,6 +204,20 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     root.querySelector<HTMLElement>("[data-ex-announce]")
   );
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
+  const goal = goals(
+    root,
+    "tea",
+    [
+      { on: "steep", text: "brew a steep in the gaiwan" },
+      { on: "steep", need: 2, text: "two more steeps from the same leaves" },
+      { on: "mug", text: "a mug of Assam or Earl Grey, lifted out in time" },
+      { on: "matcha", text: "whisk a bowl of matcha" },
+      { on: "pet", text: "pour hot water over the tea pet" },
+    ],
+    log
+  );
+  /** The preview, or someone watching: it brews for itself. */
+  const autoplay = () => preview || currentMode() === "watch";
   const kept = store<Saved>("pvish:tea");
   const saved = preview ? null : kept.load();
   const fresh = !saved || saved.v !== 2;
@@ -244,9 +262,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       return;
     }
     const base = root.getBoundingClientRect();
-    const intro = root
-      .querySelector<HTMLElement>("[data-ex-intro]")!
-      .getBoundingClientRect();
+    const intro = introRect(root);
     const introRight = intro.right - base.left,
       introTop = intro.top - base.top;
     const sidePitch = Math.min(
@@ -422,6 +438,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       const note = tea.notes[Math.min(steep, tea.notes.length - 1)];
       const how = t > w * 3 ? ", a bit bitter" : t < w * 0.4 ? ", thin" : "";
       log(`steep ${steep + 1}: ${note}${how}`, true);
+      goal.hit("steep");
     }
     vessel.level = 0;
     vessel.strength = 0;
@@ -450,6 +467,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
             : `${Math.round(t)}s: ${tea.notes[0]}`,
         true
       );
+    if (t >= w * 0.5 && t <= w * 3) goal.hit("mug");
     return true;
   }
 
@@ -517,8 +535,10 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     if (tea.vessel === "bowl" && vessel.level > 0.2 && vessel.foam < 1) {
       const was = vessel.foam;
       vessel.foam = Math.min(1, vessel.foam + dt * 0.22);
-      if (was < 1 && vessel.foam >= 1 && !preview)
+      if (was < 1 && vessel.foam >= 1 && !preview) {
         log("whisked to a fine foam: ready", true);
+        goal.hit("matcha");
+      }
     }
   }
 
@@ -566,6 +586,11 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
     if (autoT > 0 || held) return;
     autoT = 0.6;
     if (pours_.length || decanting > 0 || pitcherPour >= 0) return;
+    // It plays the gaiwan teas: a mug or bowl left out gets swapped.
+    if (tea.vessel !== "gaiwan") {
+      setTea(TEA("tieguanyin"), true);
+      return;
+    }
     if (cups.some((c) => c.level > 0.05)) {
       const k = cups.findIndex((c) => c.level > 0.05);
       sip(cups[k], "");
@@ -603,7 +628,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
       step(dt) {
         heat(dt);
         brew(dt);
-        if (preview) {
+        if (autoplay()) {
           auto(dt);
           if (autoPour > 0) {
             autoPour -= dt;
@@ -645,6 +670,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
         } else if (petPour > 0) {
           if (petPour > 0.4) {
             pours++;
+            if (kettle.temp > 70) goal.hit("pet");
             if (!preview)
               log(
                 kettle.temp > 70
@@ -1427,6 +1453,7 @@ export function mountTea(root: HTMLElement, opts: { preview?: boolean } = {}) {
   });
 
   new ResizeObserver(() => layout()).observe(root);
+  onMode(() => layout());
   document.fonts?.ready.then(() => layout());
   onTheme(() => {
     f.readColors();

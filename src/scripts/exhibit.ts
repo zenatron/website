@@ -131,6 +131,8 @@ export class Field {
   /** Where the text sits, so no cell lights under it. */
   measureAvoid() {
     this.blocked.fill(0);
+    // Watching, the text is all faded out: nothing to keep clear.
+    if (mode === "watch") return;
     const base = this.root.getBoundingClientRect();
     const p = this.pitch;
     this.root.querySelectorAll<HTMLElement>("[data-avoid]").forEach((el) => {
@@ -451,4 +453,125 @@ export function run(
     setInterval(() => scene.save(), 5000);
   }
   return still;
+}
+
+// ── Modes: free play, small goals, or just watching ──
+
+/**
+ * free: the toy as it is. goals: a short list of small things to do, one
+ * at a time, ticked off in the card. watch: everything but the scene fades
+ * away and it plays itself, a screensaver; any click or key brings it back.
+ * free and goals are remembered across the exhibits; watch lasts a visit.
+ */
+export type Mode = "free" | "goals" | "watch";
+const MODE_KEY = "pvish:ex-mode";
+let mode: Mode = "free";
+const modeFns: ((m: Mode) => void)[] = [];
+export const currentMode = () => mode;
+export function onMode(fn: (m: Mode) => void) {
+  modeFns.push(fn);
+}
+export function setMode(m: Mode) {
+  mode = m;
+  if (m !== "watch")
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {}
+  document.documentElement.dataset.exMode = m;
+  modeFns.forEach((fn) => fn(m));
+}
+export function initMode() {
+  let m: Mode = "free";
+  try {
+    if (localStorage.getItem(MODE_KEY) === "goals") m = "goals";
+  } catch {}
+  setMode(m);
+}
+
+export type Goal = {
+  /** The event that counts toward it, from the scene's hit(). */
+  on: string;
+  /** How many of it; 1 if left out. */
+  need?: number;
+  text: string;
+};
+
+/**
+ * A scene's goals: it calls hit("plant") and the like as things happen, and
+ * in goals mode the current one counts up, ticks off in the log, and the
+ * next one shows in the card. Progress is kept per exhibit.
+ */
+export function goals(
+  root: HTMLElement,
+  name: string,
+  list: Goal[],
+  log: (text: string, news?: boolean) => void
+) {
+  const kept = store<{ k: number; n: number; rounds: number }>(
+    `pvish:goals:${name}`
+  );
+  const st = kept.load() ?? { k: 0, n: 0, rounds: 0 };
+  const el = root.querySelector<HTMLElement>("[data-ex-goal]");
+  const done = () => st.k >= list.length;
+
+  function show() {
+    if (!el) return;
+    el.hidden = mode !== "goals";
+    el.replaceChildren();
+    const tag = document.createElement("span");
+    tag.className = "ex-goal-tag";
+    if (done()) {
+      tag.textContent = `${list.length}/${list.length}`;
+      const again = document.createElement("button");
+      again.type = "button";
+      again.textContent = "again";
+      again.addEventListener("click", () => {
+        st.k = 0;
+        st.n = 0;
+        kept.save(st);
+        show();
+      });
+      el.append(tag, " all done ", again);
+      return;
+    }
+    const g = list[st.k];
+    tag.textContent = `${st.k + 1}/${list.length}`;
+    const need = g.need ?? 1;
+    el.append(tag, ` ${g.text}${need > 1 ? ` (${st.n}/${need})` : ""}`);
+  }
+
+  onMode(show);
+  show();
+
+  return {
+    hit(ev: string, by = 1) {
+      if (mode !== "goals" || done()) return;
+      const g = list[st.k];
+      if (g.on !== ev) return;
+      st.n += by;
+      if (st.n >= (g.need ?? 1)) {
+        log(`✓ ${g.text}`, true);
+        st.k++;
+        st.n = 0;
+        if (done()) {
+          st.rounds++;
+          log("every goal done", true);
+        }
+      }
+      kept.save(st);
+      show();
+    },
+  };
+}
+
+/**
+ * Where the card and motto sit, for a scene to lay itself out around. While
+ * watching they're gone, so it's an empty box in the bottom-left corner and
+ * the scene takes the middle.
+ */
+export function introRect(root: HTMLElement) {
+  const el = root.querySelector<HTMLElement>("[data-ex-intro]");
+  if (el && mode !== "watch") return el.getBoundingClientRect();
+  const b = root.getBoundingClientRect();
+  return new DOMRect(b.left, b.bottom, 0, 0);
 }

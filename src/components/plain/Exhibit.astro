@@ -28,10 +28,55 @@ const { name, hue } = Astro.props;
       <p class="ex-lede"><slot name="lede" /></p>
       <p class="ex-actions"><slot name="actions" /></p>
       <p class="ex-hint"><slot name="hint" /></p>
+      <p class="ex-goal" data-ex-goal hidden></p>
+      <p class="ex-modes" role="group" aria-label="How to play">
+        <button type="button" data-mode="free">free</button>
+        <button type="button" data-mode="goals">goals</button>
+        <button type="button" data-mode="watch">watch</button>
+      </p>
     </div>
   </header>
   <p class="sr-only" aria-live="polite" data-ex-announce></p>
+  <p class="ex-watching" aria-hidden="true">watching · click or press a key to stop</p>
 </main>
+
+<script>
+  /* The modes: free play, goals, or watching it like a screensaver. */
+  import { currentMode, initMode, onMode, setMode, type Mode } from "@/scripts/exhibit";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".ex-modes [data-mode]");
+  let back: Mode = "free";
+  onMode((m) => {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    if (m !== "watch") back = m;
+  });
+  initMode();
+  buttons.forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMode(b.dataset.mode as Mode);
+      if (b.dataset.mode === "watch") nudge();
+    })
+  );
+
+  // Watching: the label shows a moment after any movement, then fades with
+  // the cursor. Any click or key stops it, and that click goes no further.
+  let idle = 0;
+  function nudge() {
+    document.documentElement.dataset.exAwake = "";
+    clearTimeout(idle);
+    idle = window.setTimeout(() => delete document.documentElement.dataset.exAwake, 2500);
+  }
+  addEventListener("pointermove", () => currentMode() === "watch" && nudge());
+  const stop = (e: Event) => {
+    if (currentMode() !== "watch") return;
+    e.preventDefault();
+    e.stopPropagation();
+    setMode(back);
+  };
+  addEventListener("pointerdown", stop, { capture: true });
+  addEventListener("keydown", stop, { capture: true });
+</script>
 
 <script>
   /* The card as a slab of glass, as on the home page. */
@@ -185,6 +230,89 @@ const { name, hue } = Astro.props;
     margin-top: 0.8rem !important;
     font-size: 12px;
     color: var(--fg-muted);
+  }
+  /* The current goal, in goals mode. */
+  .ex-goal {
+    margin-top: 0.8rem !important;
+    font-size: 12px;
+  }
+  .ex-goal[hidden] {
+    display: none;
+  }
+  .ex-goal :global(.ex-goal-tag) {
+    margin-right: 0.2rem;
+    color: var(--h);
+  }
+  .ex-goal :global(button) {
+    padding: 0;
+    font: inherit;
+    color: var(--h);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  /* free · goals · watch */
+  .ex-modes {
+    display: flex;
+    gap: 0.9rem;
+    margin-top: 0.8rem !important;
+    font-size: 12px;
+  }
+  .ex-modes button {
+    padding: 0;
+    font: inherit;
+    color: var(--fg-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ex-modes button:hover,
+  .ex-modes button:focus-visible {
+    color: var(--fg);
+  }
+  .ex-modes button[aria-pressed="true"] {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--h);
+    text-underline-offset: 3px;
+  }
+
+  /* Watching: only the scene. */
+  .ex-watching {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    margin: 0;
+    font-size: 11px;
+    color: var(--fg-muted);
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+  :global(:root[data-ex-mode="watch"][data-ex-awake]) .ex-watching {
+    opacity: 1;
+  }
+  .ex-intro,
+  .ex-stats,
+  .ex-log {
+    transition: opacity 600ms ease;
+  }
+  :global(:root[data-ex-mode="watch"]) .ex-intro,
+  :global(:root[data-ex-mode="watch"]) .ex-stats,
+  :global(:root[data-ex-mode="watch"]) .ex-log {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(:root[data-ex-mode="watch"] .nav) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+  :global(:root[data-ex-mode="watch"]:not([data-ex-awake])) canvas {
+    cursor: none;
   }
 
   @media (max-width: 900px) {

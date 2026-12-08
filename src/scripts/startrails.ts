@@ -18,10 +18,14 @@
 import {
   Field,
   counts,
+  currentMode,
   drag,
   fmtAway,
+  goals,
   hash,
+  introRect,
   logger,
+  onMode,
   onTheme,
   rng,
   run,
@@ -95,6 +99,18 @@ export function mountStartrails(
     root.querySelector<HTMLElement>("[data-ex-announce]")
   );
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
+  const goal = goals(
+    root,
+    "startrails",
+    [
+      { on: "paint", text: "paint something on the sky with the torch" },
+      { on: "develop", text: "develop the frame" },
+      { on: "view", text: "look at a frame on the contact strip" },
+      { on: "meteor", text: "spot a meteor crossing" },
+      { on: "long", text: "develop a frame with twelve hours of sky" },
+    ],
+    log
+  );
   const kept = store<Saved>("pvish:startrails");
   const saved = kept.load();
   const fresh = !saved || saved.v !== 1;
@@ -123,14 +139,14 @@ export function mountStartrails(
     poleY = rows * (preview ? 0.3 : 0.32);
     scale = Math.hypot(cols, rows) * 0.62;
 
-    navRow = preview ? 0 : Math.ceil(52 / f.pitch);
+    navRow = preview || currentMode() === "watch" ? 0 : Math.ceil(52 / f.pitch);
     ridge = new Int16Array(cols);
     const r = rng(77);
     // On a phone the card spans the screen: the hills stand just above it.
     let base = rows * (preview ? 0.84 : 0.86);
     const intro = root.querySelector<HTMLElement>("[data-ex-intro]");
     if (intro) {
-      const r = intro.getBoundingClientRect(),
+      const r = introRect(root),
         b = root.getBoundingClientRect();
       if (r.right - b.left > w * 0.6)
         base = Math.min(base, (r.top - b.top - f.oy) / f.pitch - 2);
@@ -490,6 +506,7 @@ export function mountStartrails(
       month: "short",
       day: "numeric",
     });
+    goal.hit("view");
     log(
       `frame ${frames.indexOf(fr) + 1}: ${fmtAway((fr.t1 - fr.t0) * SKY_SPEED)} of sky, ${d}`,
       true
@@ -515,6 +532,8 @@ export function mountStartrails(
       `developed: ${fmtAway((now - t0) * SKY_SPEED)} of sky on frame ${frames.length}`,
       true
     );
+    goal.hit("develop");
+    if ((now - t0) * SKY_SPEED >= 12 * 3600) goal.hit("long");
   }
 
   // ── Catching up: nothing to do, the picture follows from the clock ──
@@ -575,7 +594,10 @@ export function mountStartrails(
         if (fresh.length) {
           meteorLive.push(...fresh);
           built = -1;
-          if (!preview) log("a meteor!");
+          if (!preview) {
+            log("a meteor!");
+            goal.hit("meteor");
+          }
         }
         lastMeteorCheck = now;
         meteorLive = meteorLive.filter((m) => now - m.t < 1.2);
@@ -796,6 +818,7 @@ export function mountStartrails(
     },
     up() {
       if (!torch) return;
+      if (painted > 4) goal.hit("paint");
       paint.push(-1, -1);
       torch = null;
       if (painted > 2)
@@ -819,6 +842,7 @@ export function mountStartrails(
   });
 
   new ResizeObserver(() => layout()).observe(root);
+  onMode(() => layout());
   document.fonts?.ready.then(() => layout());
   onTheme(() => {
     f.readColors();

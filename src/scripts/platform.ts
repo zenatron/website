@@ -16,10 +16,14 @@ import {
   Field,
   clamp,
   counts,
+  currentMode,
   drag,
   fmtAway,
+  goals,
   hash,
+  introRect,
   logger,
+  onMode,
   onTheme,
   run,
   store,
@@ -53,8 +57,12 @@ const RACK = { x: 52, gap: 3 };
 const SLOT = (k: number) => RACK.x + k * RACK.gap;
 const BOWL = { x: 3, y: FLOOR - 1 };
 
-const REST = 9; // s between sets
-const REST_TIRED = 22;
+const REST = 6; // s between sets
+const REST_TIRED = 13;
+/** Where the bar sticks on a heavy pull, in p: around the knees. */
+const STICK = [0.26, 0.52];
+/** How much a well-timed "drive!" is worth, in difficulty. */
+const DRIVE = 0.07;
 
 type Saved = {
   v: 1;
@@ -66,6 +74,7 @@ type Saved = {
   prs: number;
   sets: number;
   chalk: number; // on the platform
+  grip: number; // chalk on their hands, 0..1
   seen: number;
 };
 
@@ -80,6 +89,20 @@ export function mountPlatform(
     root.querySelector<HTMLElement>("[data-ex-announce]")
   );
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
+  const goal = goals(
+    root,
+    "platform",
+    [
+      { on: "chalk", text: "chalk their hands: click the bowl" },
+      { on: "load", text: "load 120 kg on the bar" },
+      { on: "pr", text: "set a PR" },
+      { on: "drive", text: "on a heavy pull, cue them at the knees" },
+      { on: "stronger", text: "rest them till they're stronger" },
+    ],
+    log
+  );
+  /** The preview, or someone watching: it loads itself. */
+  const autoplay = () => preview || currentMode() === "watch";
   const kept = store<Saved>("pvish:platform");
   const saved = preview ? null : kept.load();
   const fresh = !saved || saved.v !== 1;
@@ -95,6 +118,7 @@ export function mountPlatform(
   let prs = fresh ? 0 : saved.prs;
   let sets = fresh ? 0 : saved.sets;
   let chalk = fresh ? 0.15 : saved.chalk;
+  let grip = fresh ? 0.6 : (saved.grip ?? 0.6);
   const load = () => BAR + 2 * plates.reduce((a, b) => a + b, 0);
   const fmtKg = (kg: number) => `${+kg.toFixed(2)} kg`;
 
@@ -119,9 +143,7 @@ export function mountPlatform(
       return;
     }
     const base = root.getBoundingClientRect();
-    const intro = root
-      .querySelector<HTMLElement>("[data-ex-intro]")!
-      .getBoundingClientRect();
+    const intro = introRect(root);
     const introRight = intro.right - base.left,
       introTop = intro.top - base.top;
     const sidePitch = Math.min(
@@ -164,6 +186,11 @@ export function mountPlatform(
   let setSlow = false;
   let flash = 0; // a PR's glow on the plates
   let barDrop = 0; // a missed rep's bounce
+  let drive = 0; // this rep's boost from a well-timed cue
+  let cued = false; // cued this rep already
+  let shout = 0; // "drive!" over their head
+  let slip = false; // this rep's grip gives out near the top
+  let slipped = false; // and this set ended that way
   const dust: { x: number; y: number; vx: number; vy: number; life: number }[] =
     [];
 
@@ -186,6 +213,8 @@ export function mountPlatform(
 
   function startSet() {
     const d = difficulty();
+    drive = 0;
+    cued = false;
     repsPlanned = repsFor(d);
     repsDone = 0;
     setLoad = load();
@@ -197,6 +226,10 @@ export function mountPlatform(
   /** A rep done: what it cost, and what it earned. */
   function finishRep(d: number) {
     repsDone++;
+    if (drive > 0 && d > 0.9) goal.hit("drive");
+    grip = Math.max(0, grip - 0.06 - 0.12 * Math.max(0, d - 0.6));
+    drive = 0;
+    cued = false;
     fatigue = Math.min(1, fatigue + 0.035 * d * d * d);
     bank += Math.max(0, d - 0.7) * 0.5;
     if (setLoad > best) {
@@ -207,6 +240,7 @@ export function mountPlatform(
         flash = 1.6;
         puff(CX, FLOOR - 18, 26, 1.6);
         if (!preview) log(`PR: ${fmtKg(setLoad)}`, true);
+        goal.hit("pr");
       }
     }
   }
@@ -220,7 +254,8 @@ export function mountPlatform(
     const tired = fatigue > 0.55;
     restFor = tired ? REST_TIRED : REST;
     if (!preview) {
-      if (missed && repsDone === 0)
+      if (slipped) slipped = false;
+      else if (missed && repsDone === 0)
         log(`missed ${fmtKg(setLoad)} at the knees`, true);
       else
         log(
@@ -229,7 +264,8 @@ export function mountPlatform(
         );
     }
     // The preview loads itself: more when it's easy, less after a miss.
-    if (preview) {
+    if (autoplay()) {
+      grip = 1;
       if (missed) plates.pop();
       else if (difficulty() < 0.86 && plates.length < PER_SIDE)
         plates.push(plates.length < 3 ? 10 : 5);
@@ -247,8 +283,10 @@ export function mountPlatform(
     const was = Math.floor(e1rm / 2.5);
     e1rm += gain;
     fatigue = away ? 0 : Math.max(0, fatigue - dt * 0.012);
-    if (!away && Math.floor(e1rm / 2.5) > was && !preview)
+    if (!away && Math.floor(e1rm / 2.5) > was && !preview) {
       log(`stronger: they could pull ${Math.round(e1rm)} kg now`, true);
+      goal.hit("stronger");
+    }
     return gain;
   }
 
@@ -290,6 +328,7 @@ export function mountPlatform(
         phaseT += dt;
         if (flash > 0) flash -= dt;
         if (tug > 0) tug -= dt;
+        if (shout > 0) shout -= dt;
         const d = difficulty();
         switch (phase) {
           case "rest":
@@ -299,10 +338,8 @@ export function mountPlatform(
             break;
           case "chalk":
             // A clap of chalk at the chest.
-            if (phaseT > 0.5 && phaseT - dt <= 0.5) {
-              puff(CX, FLOOR - 22, 14);
-              chalk = Math.min(1, chalk + 0.004);
-            }
+            if (phaseT > 0.5 && phaseT - dt <= 0.5 && grip > 0.2)
+              puff(CX, FLOOR - 22, 6);
             if (phaseT > 1.1) {
               phase = "setup";
               phaseT = 0;
@@ -317,12 +354,24 @@ export function mountPlatform(
             break;
           case "pull": {
             // Quick off the floor, slowest at the knees, quick again to lockout.
-            const stick = clamp((d - 0.78) * 4, 0, 0.97);
+            const dd = d - drive;
+            const stick = clamp((dd - 0.78) * 4, 0, 0.97);
             const v =
               1.25 *
               (1 - stick * Math.exp(-(((p - 0.36) / 0.13) ** 2))) *
               (1 - fatigue * 0.3);
-            const fails = d > 1.0;
+            const fails = dd > 1.0;
+            // Bare hands on a heavy bar: it rolls out of their fingers near the top.
+            if (!slip && p > 0.7 && grip < 0.15 && d > 0.85) {
+              slip = true;
+              slipped = true;
+              phase = "drop";
+              phaseT = 0;
+              barDrop = 1;
+              if (!preview)
+                log("it slipped out of their hands: chalk up", true);
+              break;
+            }
             if (fails && p > 0.3) {
               stall += dt;
               p += Math.sin(stall * 18) * 0.002;
@@ -363,6 +412,7 @@ export function mountPlatform(
             }
             break;
           case "drop":
+            slip = false;
             p = Math.max(0, p - dt * 4);
             if (p <= 0 && barDrop > 0) {
               barDrop = 0;
@@ -516,11 +566,32 @@ export function mountPlatform(
         // Arms, straight, from the shoulders to the hands on the bar.
         for (const s of [-1, 1])
           limb(CX + s * 4.5, shY + 1, CX + s * 6, barY - 0.5, 2, skin, "fg", 1);
+        // Hands: white with chalk, skin when it's worn off.
+        const hand = grip > 0.15 ? 0.95 : skin;
         for (const s of [-1, 1]) {
-          top(CX + s * 6, barY - 1, 0.95);
-          top(CX + s * 6, barY, 0.95);
-          top(CX + s * 7, barY, 0.9);
+          top(CX + s * 6, barY - 1, hand);
+          top(CX + s * 6, barY, hand);
+          top(CX + s * 7, barY, hand * 0.95);
         }
+        // On a heavy pull, the moment to cue them: a mark over the head at
+        // the sticking point. Then the shout itself.
+        const inStick = phase === "pull" && p >= STICK[0] && p <= STICK[1];
+        if (inStick && !cued && difficulty() > 0.88 && !preview)
+          for (const s of [-1, 1])
+            top(
+              CX + s * 2 + 0.5,
+              shY - 9,
+              0.55 + 0.4 * Math.abs(Math.sin(t * 9)),
+              "gold"
+            );
+        if (shout > 0)
+          for (let k = 0; k < 3; k++)
+            top(
+              CX - 1 + k + 0.5,
+              shY - 9 - Math.round((1 - shout) * 2),
+              Math.min(1, shout * 1.4),
+              "gold"
+            );
 
         // The bar: knurled in the middle, whipping at the ends under a heavy load.
         const whip =
@@ -596,6 +667,7 @@ export function mountPlatform(
           prs,
           sets,
           chalk,
+          grip,
           seen: nowS(),
         });
       },
@@ -659,6 +731,8 @@ export function mountPlatform(
       dx >= SLEEVE + w - 2 && dx <= SLEEVE + w + 1 && Math.abs(y - barY0()) <= 4
     );
   };
+  const onBowl = (x: number, y: number) =>
+    Math.abs(x - BOWL.x) <= 5 && y >= BOWL.y - 4 && y <= BOWL.y + 1;
   const onLifter = (x: number, y: number) =>
     Math.abs(x - CX) <= 6 && y >= FLOOR - 32 && y < FLOOR;
   const busy = () => phase !== "rest";
@@ -705,7 +779,7 @@ export function mountPlatform(
         ? "grabbing"
         : slotUnder(q.x, q.y) >= 0 || onOuterPlate(q.x, q.y)
           ? "grab"
-          : onLifter(q.x, q.y)
+          : onLifter(q.x, q.y) || onBowl(q.x, q.y)
             ? "pointer"
             : "default";
     },
@@ -729,20 +803,51 @@ export function mountPlatform(
               true
             );
             if (phase === "rest") restFor = Math.min(restFor, phaseT + 2);
+            if (load() >= 120) goal.hit("load");
           }
+        }
+        return;
+      }
+      if (!moved && onBowl(q.x, q.y)) {
+        if (grip > 0.9) log("their hands are already white", true);
+        else {
+          grip = 1;
+          chalk = Math.min(1, chalk + 0.01);
+          puff(BOWL.x, BOWL.y - 3, 10);
+          puff(CX, FLOOR - 22, 12);
+          log("chalked up", true);
+          goal.hit("chalk");
         }
         return;
       }
       if (!moved && onLifter(q.x, q.y)) {
         if (phase === "rest") {
           startSet();
-          log("chalk up: next set now");
+          log("next set now");
+        } else if (phase === "pull" && !cued) {
+          // The cue: only at the sticking point does it help.
+          cued = true;
+          shout = 1;
+          if (p >= STICK[0] && p <= STICK[1]) {
+            drive = DRIVE;
+            log(
+              difficulty() > 0.95 ? "drive! they grind through" : "drive!",
+              true
+            );
+          } else
+            log(
+              p < STICK[0]
+                ? "too soon: wait for the knees"
+                : "too late: it's past the hard part",
+              true
+            );
         } else log(`${fmtKg(setLoad)}, rep ${repsDone + 1} of ${repsPlanned}`);
       }
     },
   });
 
   new ResizeObserver(() => layout()).observe(root);
+  onMode(() => layout());
   document.fonts?.ready.then(() => layout());
   onTheme(() => {
     f.readColors();

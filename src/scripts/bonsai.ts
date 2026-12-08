@@ -23,8 +23,11 @@ import {
   counts,
   drag,
   fmtAway,
+  goals,
   hash,
+  introRect,
   logger,
+  onMode,
   onTheme,
   rng,
   run,
@@ -188,6 +191,17 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
     root.querySelector<HTMLElement>("[data-ex-announce]")
   );
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
+  const goal = goals(
+    root,
+    "bonsai",
+    [
+      { on: "water", text: "water the tree" },
+      { on: "stray", need: 10, text: "clip ten strays outside the outline" },
+      { on: "shape", text: "clip it into shape: 85% or better" },
+      { on: "bloom", text: "see it bloom" },
+    ],
+    log
+  );
   const kept = store<Saved>("pvish:bonsai");
   const saved = kept.load();
   const fresh = !saved || saved.v !== 1;
@@ -399,9 +413,7 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
       return;
     }
     const base = root.getBoundingClientRect();
-    const intro = root
-      .querySelector<HTMLElement>("[data-ex-intro]")!
-      .getBoundingClientRect();
+    const intro = introRect(root);
     const introRight = intro.right - base.left,
       introTop = intro.top - base.top;
     const needW = 2 * SPAN + 2,
@@ -483,6 +495,7 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
     can.auto = 2.8;
     warnedDry = false;
     log(moist > 0.95 ? "it’s already wet…" : "watering", true);
+    goal.hit("water");
   }
 
   function drop(leaf: Leaf, tone: Bit["tone"], petal = false) {
@@ -616,7 +629,10 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
           can.auto > 0.3 && Math.hypot(can.x - POUR.x, can.y - POUR.y) < 0.8;
       } else if (can.held) {
         can.pouring = Math.abs(can.x + 10) <= STAND + 2 && can.y > 2;
-        if (can.pouring && !wasPouring) log("watering");
+        if (can.pouring && !wasPouring) {
+          log("watering");
+          goal.hit("water");
+        }
       } else {
         can.pouring = false;
         glide(can, can.rx, can.ry, dt);
@@ -721,6 +737,7 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
             if (closeAt(l, cycle) < phase) shed.add(keyOf(l.x, l.y));
         if (phase < BLOOM_FOR && t >= 1) {
           const n = leaves.filter(blossomsIn(cycle)).length;
+          if (n > 0) goal.hit("bloom");
           log(
             n > 0
               ? `it’s blooming: ${n} blossoms`
@@ -1037,6 +1054,7 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
         if (blooming) drop(leaf, hueOf(leaf, cycleNow()), true);
         else drop(leaf, leaf.yel ? "orange" : "green");
         clipped++;
+        if (leaf.wild || leaf.yel) goal.hit("stray");
         if (gesture) {
           gesture.leaves++;
           if (leaf.wild || leaf.yel) gesture.wild++;
@@ -1123,6 +1141,7 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
               : `snip: ${gesture.leaves} ${gesture.leaves === 1 ? "leaf" : "leaves"}, ${pct}`,
             true
           );
+          if (shape() >= 0.85) goal.hit("shape");
         }
         gesture = null;
         last = null;
@@ -1140,6 +1159,7 @@ export function mountBonsai(root: HTMLElement, { preview = false } = {}) {
   });
 
   new ResizeObserver(() => layout()).observe(root);
+  onMode(() => layout());
   document.fonts?.ready.then(() => layout());
   onTheme(() => {
     f.readColors();

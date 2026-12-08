@@ -19,8 +19,11 @@ import {
   counts,
   drag,
   fmtAway,
+  goals,
   hash,
+  introRect,
   logger,
+  onMode,
   onTheme,
   run,
   store,
@@ -99,6 +102,18 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
     root.querySelector<HTMLElement>("[data-ex-announce]")
   );
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
+  const goal = goals(
+    root,
+    "rack",
+    [
+      { on: "clean", text: "blow the dust out till the fans are clean" },
+      { on: "restart", text: "restart a service" },
+      { on: "out", text: "pull the failing disk and bin it" },
+      { on: "swap", text: "slot the spare into the empty bay" },
+      { on: "rebuilt", text: "see the array rebuilt and healthy" },
+    ],
+    log
+  );
   const kept = store<Saved>("pvish:rack");
   const saved = kept.load();
   const fresh = !saved || saved.v !== 1;
@@ -211,9 +226,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
       return;
     }
     const base = root.getBoundingClientRect();
-    const intro = root
-      .querySelector<HTMLElement>("[data-ex-intro]")!
-      .getBoundingClientRect();
+    const intro = introRect(root);
     const introRight = intro.right - base.left,
       introTop = intro.top - base.top;
     const sidePitch = Math.min(
@@ -401,7 +414,10 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
           rebuild.left -= dt;
           if (rebuild.left <= 0) {
             rebuild = null;
-            if (!preview) log("parity rebuilt: the array’s healthy", true);
+            if (!preview) {
+              log("parity rebuilt: the array’s healthy", true);
+              goal.hit("rebuilt");
+            }
           }
         }
         if (spare > 0 && now >= spare && spare > now - dt - 0.01 && !preview)
@@ -849,6 +865,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
       if (s >= 0) {
         restarting[s] = 2.2;
         log(`docker restart ${SERVICES[s].name}`, true);
+        goal.hit("restart");
       }
     },
     move(px, py) {
@@ -876,7 +893,10 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
       const p = toRack(px, py);
       if (held === "can") {
         can.held = false;
-        if (avgDust() < 0.05) log("the fans are clean", true);
+        if (avgDust() < 0.05) {
+          log("the fans are clean", true);
+          goal.hit("clean");
+        }
       } else if (held === "tray") {
         tray.held = false;
         const k = bayUnder(p.x, p.y);
@@ -888,6 +908,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
             drives[tray.from] = { st: "empty", since: nowS() };
             binned.push({ x: tray.x, y: tray.y, vy: 0, age: 0 });
             log("into the e-waste bin", true);
+            goal.hit("out");
           }
           tray.from = -1;
           tray.dead = false;
@@ -900,6 +921,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
           tray.x = tray.rx;
           tray.y = tray.ry;
           log(`new disk in bay ${k + 1}: rebuilding parity`, true);
+          goal.hit("swap");
         }
       }
       held = null;
@@ -907,6 +929,7 @@ export function mountRack(root: HTMLElement, opts: { preview?: boolean } = {}) {
   });
 
   new ResizeObserver(() => layout()).observe(root);
+  onMode(() => layout());
   document.fonts?.ready.then(() => layout());
   onTheme(() => {
     f.readColors();

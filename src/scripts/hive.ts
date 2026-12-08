@@ -23,8 +23,11 @@ import {
   counts,
   drag,
   fmtAway,
+  goals,
   hash,
+  introRect,
   logger,
+  onMode,
   onTheme,
   run,
   store,
@@ -100,6 +103,18 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
     root.querySelector<HTMLElement>("[data-ex-announce]")
   );
   const setCounts = counts(root.querySelector<HTMLElement>("[data-ex-stats]"));
+  const goal = goals(
+    root,
+    "bees",
+    [
+      { on: "plant", need: 3, text: "plant three flowers in the meadow" },
+      { on: "bee", need: 2, text: "add two bees" },
+      { on: "perch", text: "set a bee down on a flower" },
+      { on: "harvest", text: "harvest honey from the comb" },
+      { on: "jar", text: "fill a jar till it seals" },
+    ],
+    log
+  );
   const kept = store<Saved>("pvish:bees");
   const saved = kept.load();
   const fresh = !saved || saved.v !== 1;
@@ -160,9 +175,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
     const base = root.getBoundingClientRect();
     const intro = preview
       ? { top: base.bottom, right: base.left }
-      : root
-          .querySelector<HTMLElement>("[data-ex-intro]")!
-          .getBoundingClientRect();
+      : introRect(root);
     const stacked = preview || f.w < 760;
     const navRows = preview ? 2 : Math.ceil(72 / f.pitch);
 
@@ -658,8 +671,10 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
       if (into) {
         jar += d.amt;
         drips.splice(k, 1);
-        if (!draining && !drips.length)
+        if (!draining && !drips.length) {
           log(`harvest done: ${drained.toFixed(1)} cells into the jar`, true);
+          goal.hit("harvest");
+        }
       }
     }
     // One jar at a time: a big harvest fills them in turn, the overflow
@@ -674,6 +689,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
         shelfFlash = 1;
         pop();
         log(`jar ${jars} sealed`, true);
+        goal.hit("jar");
       }
       if (sealing.t >= SEAL.done) sealing = null;
     }
@@ -1145,6 +1161,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
     if (alive.length >= MAX_FLOWERS) alive[0].dying = now;
     flowers.push({ fx: col / f.cols, stem, kind, nectar: 0.7, born: now });
     log(`planted ${FLOWERS[kind].name}`, true);
+    goal.hit("plant");
   }
 
   // Things to pick up: a bee (the nearest, if close), the jar, a flower by
@@ -1257,6 +1274,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
             b.state = "sip";
             b.wait = 1.2 + Math.random();
             log(`${name}, set down on the ${nameOf(near.fl)}`, true);
+            goal.hit("perch");
           } else {
             b.state = "back";
             b.hex = Math.floor(Math.random() * Math.max(1, built));
@@ -1305,6 +1323,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
       }
       beeCount++;
       addBee(true);
+      goal.hit("bee");
       const cap = capacity();
       for (let k = built; k < cap; k++) builtAt[k] = now + (k - built) * 0.35;
       const grew = cap > built;
@@ -1320,6 +1339,7 @@ export function mountHive(root: HTMLElement, { preview = false } = {}) {
     }
   });
 
+  onMode(() => layout());
   new ResizeObserver(() => {
     layout();
     sizeTrail();
