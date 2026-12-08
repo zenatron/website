@@ -6,7 +6,8 @@
  * script (scripts/hive.ts, scripts/bonsai.ts) the page mounts on it.
  *
  * Anything marked [data-avoid] keeps the art from lighting cells under it.
- * The log doesn't: it floats over the scene, haloed in the ground colour.
+ * The log and the glass card don't: the scene runs on under them, the log
+ * haloed in the ground colour and the card bending it like glass.
  */
 interface Props {
   name: string;
@@ -22,7 +23,7 @@ const { name, hue } = Astro.props;
   <div class="ex-log" aria-hidden="true" data-ex-log></div>
   <header class="ex-intro" data-ex-intro>
     <p class="motto" data-avoid><slot name="motto" /><span class="cursor" aria-hidden="true"></span></p>
-    <div class="ex-card" data-avoid>
+    <div class="ex-card">
       <h1><slot name="title" /></h1>
       <p class="ex-lede"><slot name="lede" /></p>
       <p class="ex-actions"><slot name="actions" /></p>
@@ -120,7 +121,7 @@ const { name, hue } = Astro.props;
     line-height: 1.6;
     border-radius: 14px;
     border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
-    background: color-mix(in srgb, var(--ground) 45%, transparent);
+    background: color-mix(in srgb, var(--ground) 30%, transparent);
     -webkit-backdrop-filter: var(--hyalite, blur(3px) saturate(1.4));
     backdrop-filter: var(--hyalite, blur(3px) saturate(1.4));
     box-shadow: var(--hyalite-edge, none);
