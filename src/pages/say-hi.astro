@@ -93,7 +93,7 @@ const rel = (url: string) => (url.startsWith("http") ? "me noopener noreferrer" 
     margin: 0 0 1rem;
     font-size: 13px;
     font-weight: 400;
-    opacity: 0.6;
+    opacity: calc(1 - (1 - 0.6) * var(--fade));
   }
   .rows a {
     display: flex;

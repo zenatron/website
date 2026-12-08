@@ -4,7 +4,8 @@
 
    Two themes. Light is warm paper; dark is warm ink. Both are first
    class: every token is defined in both, and nothing is defined only
-   inside a media query.
+   inside a media query. [data-night] holds an element (or a whole page)
+   in the dark one whatever the theme: a night sky stays night.
 */
 
 :root {
@@ -44,6 +45,9 @@
   --c-hue-rose:   #A93A72;
   --c-hue-teal:   #1C6F7A;
 
+  /* Honey, for the hive: golden rather than the burnt orange above. */
+  --c-hue-gold:   #D9971A;
+
   /* Soft tints behind highlighted words and pills */
   --c-tint-accent: #DDEBFB;
   --c-tint-link:   #DDEBFB;
@@ -56,10 +60,17 @@
   --c-trafficlight: #D8D2C6;  /* an unfocused window's lights */
   --c-scrim:        rgba(53, 49, 42, 0.46);
 
+  /* How much an opacity-dimmed line actually dims. The opacities were set
+     on ink, where faded text still stands off the ground; on paper the same
+     fade drops it below a readable contrast, so it fades about half as far.
+     Use as  opacity: calc(1 - (1 - 0.4) * var(--fade)). */
+  --fade: 0.55;
+
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-night] {
   --c-bg:        #14130F;
   --c-chrome:    #1C1A16;
   --c-raised:    #26231D;
@@ -83,6 +94,7 @@
   --c-hue-ember:  #F2906D;
   --c-hue-rose:   #F493C2;
   --c-hue-teal:   #7AD4DD;
+  --c-hue-gold:   #F5C451;
 
   --c-tint-accent: #16263A;
   --c-tint-link:   #16263A;
@@ -94,6 +106,8 @@
   --c-tile-light:   #FDFCF9;
   --c-trafficlight: #454036;
   --c-scrim:        rgba(10, 9, 7, 0.62);
+
+  --fade: 1;
 
   color-scheme: dark;
 }
@@ -124,6 +138,7 @@
     --c-hue-ember:  #F2906D;
     --c-hue-rose:   #F493C2;
     --c-hue-teal:   #7AD4DD;
+    --c-hue-gold:   #F5C451;
 
     --c-tint-accent: #16263A;
     --c-tint-link:   #16263A;
@@ -135,6 +150,8 @@
     --c-tile-light:   #FDFCF9;
     --c-trafficlight: #454036;
     --c-scrim:        rgba(10, 9, 7, 0.62);
+
+    --fade: 1;
 
     color-scheme: dark;
   }
@@ -233,7 +250,8 @@
     0 0 0 0.5px rgba(36, 33, 28, 0.05),
     0 8px 24px -4px rgba(36, 33, 28, 0.16);
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-night] {
   --shadow-window:
     0 0 0 0.5px rgba(0, 0, 0, 0.6),
     0 2px 6px rgba(0, 0, 0, 0.3),

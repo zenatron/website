@@ -1,0 +1,31 @@
+---
+/**
+ * The platform: a lifter and a barbell in competition colours, getting
+ * stronger in the rest between visits. See scripts/platform.ts.
+ */
+import Plain from "@/layouts/Plain.astro";
+import Exhibit from "@/components/plain/Exhibit.astro";
+---
+
+<Plain
+  fixed
+  title="Platform — Phil Vishnevsky"
+  description="A barbell and a lifter drawn in pixels: load the bumper plates, watch the sets grind at the knees, and come back stronger. The gains land while you rest."
+  ogSlug="platform"
+>
+  <Exhibit name="platform" hue="ember">
+    <Fragment slot="motto">rest is when<br /> it grows</Fragment>
+    <Fragment slot="title">Platform</Fragment>
+    <Fragment slot="lede">
+      A lifter pulling whatever’s on the bar, set after set. Hard sets bank strength, and it’s paid out in rest, so they’re
+      stronger every time you come back.
+    </Fragment>
+    <Fragment slot="hint">drag plates onto the bar or off · click the bowl to chalk up · on a heavy pull, click the lifter at the knees</Fragment>
+  </Exhibit>
+</Plain>
+
+<script>
+  import { mountPlatform } from "@/scripts/platform";
+  const root = document.querySelector<HTMLElement>("[data-exhibit='platform']");
+  if (root) mountPlatform(root);
+</script>

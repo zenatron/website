@@ -226,14 +226,14 @@ const SOCIALS = [
     }
   }
   .socials a {
-    opacity: 0.6;
+    opacity: calc(1 - (1 - 0.6) * var(--fade));
   }
   .socials a:hover,
   .socials a:focus-visible {
     opacity: 1;
   }
   .sep {
-    opacity: 0.4;
+    opacity: calc(1 - (1 - 0.4) * var(--fade));
   }
   /* On a phone, or any short screen (a phone on its side), the intro keeps to
      a third of the height or less, so the mesh has room to make sense: the

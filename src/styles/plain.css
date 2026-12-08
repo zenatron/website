@@ -16,6 +16,13 @@
   --column: 56rem;
   --gutter: max(1.5rem, calc((100vw - var(--column)) / 2));
 }
+/* Aliases resolve where they're declared, so a night element needs its own. */
+[data-night] {
+  --fg: var(--c-text);
+  --fg-muted: var(--c-muted);
+  --ground: var(--c-bg);
+  color: var(--fg);
+}
 
 *,
 *::before,
@@ -114,7 +121,7 @@ html.over-cover .nav {
 .nav button {
   color: var(--fg);
   text-decoration: none;
-  opacity: 0.5;
+  opacity: calc(1 - (1 - 0.5) * var(--fade));
   transition: opacity 150ms ease;
 }
 .nav a:hover,
@@ -130,7 +137,7 @@ html.over-cover .nav {
 .nav-host {
   position: absolute;
   left: 1.5rem;
-  opacity: 0.35 !important;
+  opacity: calc(1 - (1 - 0.35) * var(--fade)) !important;
 }
 .nav-host::before {
   content: "[";
@@ -139,7 +146,7 @@ html.over-cover .nav {
   content: "]";
 }
 .nav-host:hover {
-  opacity: 0.8 !important;
+  opacity: calc(1 - (1 - 0.8) * var(--fade)) !important;
 }
 .nav-theme {
   position: absolute;
@@ -163,6 +170,15 @@ html.over-cover .nav {
   }
   .nav-host {
     display: none;
+  }
+}
+/* Six links on the narrowest phones: smaller with the screen, so they clear the theme toggle. */
+@media (max-width: 420px) {
+  .nav {
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+  .nav ul {
+    gap: clamp(0.5rem, 2.4vw, 1rem);
   }
 }
 
@@ -207,7 +223,7 @@ html.over-cover .nav {
   text-transform: lowercase;
   letter-spacing: 0.02em;
   line-height: 1.7;
-  opacity: 0.6;
+  opacity: calc(1 - (1 - 0.6) * var(--fade));
 }
 .cursor {
   display: inline-block;
@@ -229,7 +245,7 @@ html.over-cover .nav {
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;
-  opacity: 0.8;
+  opacity: calc(1 - (1 - 0.8) * var(--fade));
   text-wrap: pretty;
 }
 

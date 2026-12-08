@@ -1,0 +1,35 @@
+---
+/**
+ * Star trails: a long exposure of the northern sky that's been open since
+ * the visitor first came. See scripts/startrails.ts.
+ */
+import Plain from "@/layouts/Plain.astro";
+import Exhibit from "@/components/plain/Exhibit.astro";
+---
+
+<Plain
+  fixed
+  night
+  title="Star trails — Phil Vishnevsky"
+  description="A time-lapse long exposure drawn in pixels: an hour of sky every thirty seconds, so the stars draw their arcs while you watch. Paint with a torch, then develop the frame."
+  ogSlug="startrails"
+>
+  <Exhibit name="startrails" hue="blue">
+    <Fragment slot="motto">leave the<br /> shutter open</Fragment>
+    <Fragment slot="title">Star trails</Fragment>
+    <Fragment slot="lede">
+      A camera pointed north, its shutter open since you first came, in time-lapse: an hour of sky every thirty seconds, so
+      the trails grow while you watch.
+    </Fragment>
+    <Fragment slot="actions">
+      <button type="button" data-action="develop">develop</button>
+    </Fragment>
+    <Fragment slot="hint">drag to paint with a torch · click a frame on the strip to look at it</Fragment>
+  </Exhibit>
+</Plain>
+
+<script>
+  import { mountStartrails } from "@/scripts/startrails";
+  const root = document.querySelector<HTMLElement>("[data-exhibit='startrails']");
+  if (root) mountStartrails(root);
+</script>

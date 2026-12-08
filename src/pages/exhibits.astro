@@ -1,0 +1,250 @@
+---
+/**
+ * Exhibits: the full-screen pixel pieces, hung two by two. Each frame runs
+ * a live preview of the visitor's own exhibit (their hive, their tree, the
+ * exposure they left open), started when it scrolls into view and paused
+ * when it leaves, and the whole frame is the way in.
+ */
+import Plain from "@/layouts/Plain.astro";
+import { EXHIBITS } from "@/data/exhibits";
+---
+
+<Plain
+  title="Exhibits — Phil Vishnevsky"
+  description="Pixel pieces that keep going while you're away: a hive, a bonsai, a long exposure of the night sky, a homelab rack, a tea tray and a lifting platform. Each one is yours, kept in your browser."
+  ogSlug="exhibits"
+>
+  <main class="page exhibits">
+    <header class="page-head">
+      <div>
+        <h1 class="sr-only">Exhibits</h1>
+        <p class="motto">small worlds, left running.<span class="cursor" aria-hidden="true"></span></p>
+        <p class="lede">Each one is yours, kept in this browser, and goes on while you’re away.</p>
+      </div>
+      <p class="dim count">{EXHIBITS.length} exhibits</p>
+    </header>
+
+    <section class="wall" aria-label="Exhibits" data-exhibits>
+      {
+        EXHIBITS.map((x) => (
+          <a class="piece" href={`/${x.slug}/`} style={`--h: var(--c-hue-${x.hue})`} data-slug={x.slug}>
+            <div class="stage" data-preview={x.slug} data-night={x.night || undefined} aria-hidden="true">
+              <canvas />
+              <span class="pill">enter</span>
+            </div>
+            <div class="placard">
+              <h2>{x.title}</h2>
+              <span class="status" data-status={x.slug} />
+            </div>
+            <p class="motto-line">{x.motto}</p>
+            <p class="blurb">{x.blurb}</p>
+          </a>
+        ))
+      }
+    </section>
+  </main>
+</Plain>
+
+<script>
+  import { glassOnHover } from "@/scripts/glass";
+  import { fmtAway } from "@/scripts/exhibit";
+  import { SKY_SPEED } from "@/scripts/startrails";
+
+  glassOnHover("[data-exhibits] .piece", ".pill");
+
+  // What the visitor has in each, read from where the full page keeps it.
+  const read = (key: string) => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+  const now = Date.now() / 1000;
+  const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const STATUS: Record<string, () => string | null> = {
+    bees: () => {
+      const s = read("pvish:bees");
+      return s ? `${plural(s.bees ?? 0, "bee")} · ${plural(s.jars ?? 0, "jar")}` : null;
+    },
+    bonsai: () => {
+      const s = read("pvish:bonsai");
+      return s ? plural(Math.floor((s.leaves?.length ?? 0) / 5), "leaf", "leaves") : null;
+    },
+    startrails: () => {
+      const s = read("pvish:startrails");
+      return s ? `${fmtAway((now - s.t0) * SKY_SPEED)} of sky · ${plural(s.frames?.length ?? 0, "frame")}` : null;
+    },
+    rack: () => {
+      const s = read("pvish:rack");
+      return s ? `up ${fmtAway(now - s.boot)}` : null;
+    },
+    tea: () => {
+      const s = read("pvish:tea");
+      return s ? plural(s.pours ?? 0, "pour") + " on the pet" : null;
+    },
+    platform: () => {
+      const s = read("pvish:platform");
+      return s ? `${Math.round(s.best ?? 0)} kg best · ${plural(s.prs ?? 0, "PR")}` : null;
+    },
+  };
+  for (const el of document.querySelectorAll<HTMLElement>("[data-status]")) {
+    el.textContent = STATUS[el.dataset.status!]?.() ?? "not yet begun";
+  }
+
+  // Each preview starts when its frame comes near the screen; its loop
+  // pauses itself whenever it's out of view.
+  const MOUNT: Record<string, (root: HTMLElement) => Promise<void>> = {
+    bees: async (r) => (await import("@/scripts/hive")).mountHive(r, { preview: true }),
+    bonsai: async (r) => (await import("@/scripts/bonsai")).mountBonsai(r, { preview: true }),
+    startrails: async (r) => (await import("@/scripts/startrails")).mountStartrails(r, { preview: true }),
+    rack: async (r) => (await import("@/scripts/rack")).mountRack(r, { preview: true }),
+    tea: async (r) => (await import("@/scripts/tea")).mountTea(r, { preview: true }),
+    platform: async (r) => (await import("@/scripts/platform")).mountPlatform(r, { preview: true }),
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        io.unobserve(el);
+        MOUNT[el.dataset.preview!]?.(el).then(() => el.classList.add("live"));
+      }
+    },
+    { rootMargin: "200px" }
+  );
+  document.querySelectorAll<HTMLElement>("[data-preview]").forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem 2.5rem;
+  }
+  .piece {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The frame: a dark-or-light pane of the site's cells, edged in the piece's colour. */
+  .stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--h) 18%, var(--c-hairline));
+    background: color-mix(in srgb, var(--h) 4%, var(--ground));
+    transition:
+      border-color 250ms var(--ease),
+      transform 350ms var(--ease);
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 600ms var(--ease);
+  }
+  .stage.live canvas {
+    opacity: 1;
+  }
+  .piece:hover .stage,
+  .piece:focus-visible .stage {
+    border-color: color-mix(in srgb, var(--h) 55%, transparent);
+    transform: translateY(-2px);
+  }
+  .pill {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ground) 55%, transparent);
+    color: var(--fg);
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(4px);
+    -webkit-backdrop-filter: var(--hyalite, blur(10px));
+    backdrop-filter: var(--hyalite, blur(10px));
+    box-shadow: var(--hyalite-edge, none);
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+  .piece:hover .pill,
+  .piece:focus-visible .pill {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Under each frame, a placard: the title with its square, what you have in it. */
+  .placard {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .placard h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .placard h2::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--h);
+  }
+  .status {
+    font-size: 12px;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .motto-line {
+    margin: 0.35rem 0 0;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    /* The hues are tuned for the art; on paper a pale one needs some ink in
+       it to read as text. */
+    color: color-mix(
+      in oklab,
+      var(--h),
+      var(--c-text) calc((1 - var(--fade)) * 100%)
+    );
+    opacity: calc(1 - (1 - 0.85) * var(--fade));
+  }
+  .blurb {
+    margin: 0.5rem 0 0;
+    max-width: 46ch;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 760px) {
+    .wall {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    .pill {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage,
+    .stage canvas {
+      transition: none;
+    }
+  }
+</style>

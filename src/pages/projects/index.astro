@@ -254,7 +254,7 @@ const coursework = projects.filter(isCoursework).map((p) => ({
     font: inherit;
     font-size: 14px;
     cursor: pointer;
-    opacity: 0.7;
+    opacity: calc(1 - (1 - 0.7) * var(--fade));
     transition: opacity 150ms ease, border-color 150ms ease;
   }
   .rail-nav button:hover,
@@ -385,7 +385,7 @@ const coursework = projects.filter(isCoursework).map((p) => ({
     line-height: 1.8;
   }
   .coursework a {
-    opacity: 0.7;
+    opacity: calc(1 - (1 - 0.7) * var(--fade));
   }
 
   /* Phones and narrow windows: a plain list, scrolling the page. */

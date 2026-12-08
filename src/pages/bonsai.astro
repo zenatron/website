@@ -1,0 +1,34 @@
+---
+/**
+ * Bonsai: a tree of the visitor's own, grown from its own seed, to water,
+ * clip and watch bloom. See scripts/bonsai.ts.
+ */
+import Plain from "@/layouts/Plain.astro";
+import Exhibit from "@/components/plain/Exhibit.astro";
+---
+
+<Plain
+  fixed
+  title="Bonsai — Phil Vishnevsky"
+  description="A bonsai drawn in pixels, grown from its own seed: water it, clip the stray growth, and every minute it blooms."
+  ogSlug="bonsai"
+>
+  <Exhibit name="bonsai" hue="green">
+    <Fragment slot="motto">patience,<br /> one leaf at a time</Fragment>
+    <Fragment slot="title">Bonsai</Fragment>
+    <Fragment slot="lede">
+      A tree that’s yours, grown from its own seed and kept in this browser. It grows while you’re gone. Keep it watered and
+      in shape, and every minute it blooms.
+    </Fragment>
+    <Fragment slot="actions">
+      <button type="button" data-action="water">water</button>
+    </Fragment>
+    <Fragment slot="hint">drag to clip what sticks out of the pads · carry the can over the pot to water</Fragment>
+  </Exhibit>
+</Plain>
+
+<script>
+  import { mountBonsai } from "@/scripts/bonsai";
+  const root = document.querySelector<HTMLElement>("[data-exhibit='bonsai']");
+  if (root) mountBonsai(root);
+</script>

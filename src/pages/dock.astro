@@ -67,7 +67,7 @@ const count = FAVORITES.filter((f) => f.logo).length;
     margin: 0 0 1.25rem;
     font-size: 13px;
     font-weight: 400;
-    opacity: 0.6;
+    opacity: calc(1 - (1 - 0.6) * var(--fade));
   }
   .shelf {
     display: grid;

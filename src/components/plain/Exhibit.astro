@@ -1,0 +1,379 @@
+---
+/**
+ * A full-screen exhibit: one field of the site's cells filling the window,
+ * the counts up in a corner, a log in the other, and a glass card at the
+ * bottom left saying what it is and what you can do. The scene itself is a
+ * script (scripts/hive.ts, scripts/bonsai.ts) the page mounts on it.
+ *
+ * Anything marked [data-avoid] keeps the art from lighting cells under it.
+ * The log and the glass card don't: the scene runs on under them, the log
+ * haloed in the ground colour and the card bending it like glass.
+ */
+interface Props {
+  name: string;
+  /** The palette hue the title's square wears. */
+  hue: string;
+}
+const { name, hue } = Astro.props;
+---
+
+<main class="exhibit" data-exhibit={name} style={`--h: var(--c-hue-${hue})`}>
+  <canvas></canvas>
+  <div class="ex-stats" aria-hidden="true" data-ex-stats data-avoid></div>
+  <div class="ex-log" aria-hidden="true" data-ex-log></div>
+  <header class="ex-intro" data-ex-intro>
+    <p class="motto" data-avoid><slot name="motto" /><span class="cursor" aria-hidden="true"></span></p>
+    <div class="ex-card">
+      <h1><slot name="title" /></h1>
+      <p class="ex-lede"><slot name="lede" /></p>
+      <p class="ex-actions"><slot name="actions" /></p>
+      <p class="ex-hint"><slot name="hint" /></p>
+      <p class="ex-goal" data-ex-goal hidden></p>
+      <p class="ex-modes" role="group" aria-label="How to play">
+        <button type="button" data-mode="free">free</button>
+        <button type="button" data-mode="goals">goals</button>
+        <button type="button" data-mode="watch">watch</button>
+      </p>
+    </div>
+  </header>
+  <p class="sr-only" aria-live="polite" data-ex-announce></p>
+  <p class="ex-watching" aria-hidden="true">watching · click or press a key to stop</p>
+</main>
+
+<script>
+  /* The modes: free play, goals, or watching it like a screensaver. */
+  import { currentMode, initMode, onMode, setMode, type Mode } from "@/scripts/exhibit";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".ex-modes [data-mode]");
+  let back: Mode = "free";
+  onMode((m) => {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    if (m !== "watch") back = m;
+  });
+  initMode();
+  buttons.forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMode(b.dataset.mode as Mode);
+      if (b.dataset.mode === "watch") nudge();
+    })
+  );
+
+  // Watching: the label shows a moment after any movement, then fades with
+  // the cursor. Any click or key stops it, and that click goes no further.
+  let idle = 0;
+  function nudge() {
+    document.documentElement.dataset.exAwake = "";
+    clearTimeout(idle);
+    idle = window.setTimeout(() => delete document.documentElement.dataset.exAwake, 2500);
+  }
+  addEventListener("pointermove", () => currentMode() === "watch" && nudge());
+  const stop = (e: Event) => {
+    if (currentMode() !== "watch") return;
+    e.preventDefault();
+    e.stopPropagation();
+    setMode(back);
+  };
+  addEventListener("pointerdown", stop, { capture: true });
+  addEventListener("keydown", stop, { capture: true });
+</script>
+
+<script>
+  /* The card as a slab of glass, as on the home page. */
+  import "@/vendor/hyalite/hyalite.js";
+
+  const card = document.querySelector<HTMLElement>(".ex-card");
+  if (card && !matchMedia("(prefers-reduced-transparency: reduce)").matches) {
+    window.Hyalite.attach(card, {
+      bevel: 30,
+      thickness: 56,
+      slope: 1.8,
+      blur: 0.8,
+      dispersion: 2.2,
+      sat: 1.2,
+      edge: 0.5,
+      materialize: 450,
+    });
+  }
+</script>
+
+<style>
+  .exhibit {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    cursor: crosshair;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ex-stats {
+    position: absolute;
+    top: 5rem;
+    right: 1.5rem;
+    min-width: 10ch;
+    font-size: 11px;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+    opacity: calc(1 - (1 - 0.4) * var(--fade));
+    pointer-events: none;
+  }
+  .ex-log {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    min-width: 34ch;
+    min-height: calc(11px * 1.7 * 4);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-size: 11px;
+    line-height: 1.7;
+    white-space: nowrap;
+    text-align: right;
+    opacity: calc(1 - (1 - 0.45) * var(--fade));
+    pointer-events: none;
+    text-shadow:
+      0 0 2px var(--ground),
+      0 0 4px var(--ground),
+      0 0 8px var(--ground);
+  }
+  .ex-log :global(div:not(:last-child)) {
+    opacity: calc(1 - (1 - 0.55) * var(--fade));
+  }
+
+  .ex-intro {
+    position: absolute;
+    left: var(--gutter);
+    bottom: clamp(2rem, 9vh, 6rem);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: min(26rem, calc(100vw - 3rem));
+    pointer-events: none;
+  }
+  .ex-intro > * {
+    pointer-events: auto;
+    width: fit-content;
+  }
+  .ex-card {
+    margin-left: -1.5rem;
+    padding: 1.25rem 1.5rem;
+    font-size: 14px;
+    line-height: 1.6;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
+    background: color-mix(in srgb, var(--ground) 30%, transparent);
+    -webkit-backdrop-filter: var(--hyalite, blur(3px) saturate(1.4));
+    backdrop-filter: var(--hyalite, blur(3px) saturate(1.4));
+    box-shadow: var(--hyalite-edge, none);
+    transition: box-shadow 450ms var(--ease);
+  }
+  .ex-card h1,
+  .ex-card p {
+    margin: 0;
+    font-weight: 400;
+  }
+  .ex-card h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  /* The title's square, in the exhibit's colour. */
+  .ex-card h1::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--h);
+  }
+  .ex-lede {
+    font-family: var(--sans);
+    font-size: 15px;
+    opacity: calc(1 - (1 - 0.8) * var(--fade));
+    text-wrap: pretty;
+  }
+  .ex-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    margin-top: 1rem !important;
+  }
+  .ex-actions :global(button) {
+    padding: 0.35rem 0.7rem;
+    font: inherit;
+    font-size: 13px;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--h) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--h) 45%, transparent);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+  .ex-actions :global(button:hover),
+  .ex-actions :global(button:focus-visible) {
+    background: color-mix(in srgb, var(--h) 26%, transparent);
+    border-color: var(--h);
+  }
+  .ex-actions :global(button:active) {
+    transform: translateY(1px);
+  }
+  .ex-hint {
+    margin-top: 0.8rem !important;
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  /* The current goal, in goals mode. */
+  .ex-goal {
+    margin-top: 0.8rem !important;
+    font-size: 12px;
+  }
+  .ex-goal[hidden] {
+    display: none;
+  }
+  .ex-goal :global(.ex-goal-tag) {
+    margin-right: 0.2rem;
+    color: var(--h);
+  }
+  .ex-goal :global(button) {
+    padding: 0;
+    font: inherit;
+    color: var(--h);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  /* free · goals · watch */
+  .ex-modes {
+    display: flex;
+    gap: 0.9rem;
+    margin-top: 0.8rem !important;
+    font-size: 12px;
+  }
+  .ex-modes button {
+    padding: 0;
+    font: inherit;
+    color: var(--fg-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ex-modes button:hover,
+  .ex-modes button:focus-visible {
+    color: var(--fg);
+  }
+  .ex-modes button[aria-pressed="true"] {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--h);
+    text-underline-offset: 3px;
+  }
+
+  /* Watching: only the scene. */
+  .ex-watching {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    margin: 0;
+    font-size: 11px;
+    color: var(--fg-muted);
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+  :global(:root[data-ex-mode="watch"][data-ex-awake]) .ex-watching {
+    opacity: 1;
+  }
+  /* The card and motto fade themselves, not their wrapper: an ancestor
+     mid-fade would hand the glass an empty backdrop, dark till it lands. */
+  .ex-intro > *,
+  .ex-stats,
+  .ex-log {
+    transition: opacity 600ms ease;
+  }
+  :global(:root[data-ex-mode="watch"]) .ex-intro > *,
+  :global(:root[data-ex-mode="watch"]) .ex-stats,
+  :global(:root[data-ex-mode="watch"]) .ex-log {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(:root[data-ex-mode="watch"] .nav) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+  :global(:root[data-ex-mode="watch"]:not([data-ex-awake])) canvas {
+    cursor: none;
+  }
+
+  @media (max-width: 900px) {
+    .ex-log {
+      display: none;
+    }
+  }
+  /* On a phone the counts sit on one line under the nav, and the card keeps to the bottom. */
+  @media (max-width: 640px), (max-height: 560px) {
+    .ex-stats {
+      top: 3.4rem;
+      right: 1.25rem;
+      display: flex;
+      gap: 0.9rem;
+      font-size: 10px;
+      opacity: calc(1 - (1 - 0.5) * var(--fade));
+    }
+    .ex-intro {
+      left: 1.5rem;
+      right: 1.5rem;
+      bottom: 1.25rem;
+      gap: 0.6rem;
+    }
+    .motto {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .motto :global(br) {
+      display: none;
+    }
+    .ex-card {
+      margin-left: -0.75rem;
+      padding: 0.85rem 0.75rem;
+      font-size: 13px;
+    }
+    .ex-card h1 {
+      font-size: 17px;
+      margin-bottom: 0.3rem;
+    }
+    .ex-lede {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ex-actions {
+      margin-top: 0.7rem !important;
+    }
+    .ex-hint {
+      margin-top: 0.55rem !important;
+      font-size: 11px;
+    }
+  }
+  /* On its side, the card takes the left and the art the rest. */
+  @media (max-height: 560px) and (min-width: 641px) {
+    .ex-intro {
+      right: auto;
+      max-width: min(40vw, 22rem);
+    }
+    .ex-lede {
+      display: none;
+    }
+  }
+</style>

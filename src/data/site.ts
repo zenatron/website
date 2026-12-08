@@ -42,8 +42,70 @@ export const PAGES: {
   /** One line on what's there, from the page's own description. */
   blurb: string;
 }[] = [
-  { name: "about", href: "/about/", aliases: ["me", "bio", "resume", "cv"], blurb: "The story so far" },
-  { name: "dock", href: "/dock/", aliases: ["desk", "stack", "uses", "apps", "tools", "setup"], blurb: "The stuff I actually use" },
-  { name: "photos", href: "/photos/", aliases: ["photo", "photography", "pictures", "gallery", "camera", "shots"], blurb: "Shot on iPhone, edited on iPhone & Mac" },
-  { name: "say hi", href: "/say-hi/", aliases: ["elsewhere", "links", "contact", "email", "socials"], blurb: "Email, book a call, or find me elsewhere" },
+  {
+    name: "about",
+    href: "/about/",
+    aliases: ["me", "bio", "resume", "cv"],
+    blurb: "The story so far",
+  },
+  {
+    name: "dock",
+    href: "/dock/",
+    aliases: ["desk", "stack", "uses", "apps", "tools", "setup"],
+    blurb: "The stuff I actually use",
+  },
+  {
+    name: "photos",
+    href: "/photos/",
+    aliases: ["photo", "photography", "pictures", "gallery", "camera", "shots"],
+    blurb: "Shot on iPhone, edited on iPhone & Mac",
+  },
+  {
+    name: "say hi",
+    href: "/say-hi/",
+    aliases: ["elsewhere", "links", "contact", "email", "socials"],
+    blurb: "Email, book a call, or find me elsewhere",
+  },
+  {
+    name: "bees",
+    href: "/bees/",
+    aliases: ["bee", "hive", "honey", "comb", "meadow"],
+    blurb: "A hive to keep, by the jar",
+  },
+  {
+    name: "bonsai",
+    href: "/bonsai/",
+    aliases: ["tree", "garden", "plant", "plants", "zen"],
+    blurb: "A tree to water, clip and watch bloom",
+  },
+  {
+    name: "star trails",
+    href: "/startrails/",
+    aliases: ["stars", "star", "sky", "night", "exposure", "trails"],
+    blurb: "A long exposure left open since you came",
+  },
+  {
+    name: "rack",
+    href: "/rack/",
+    aliases: ["homelab", "lab", "server", "servers", "unraid"],
+    blurb: "The homelab, to dust and keep up",
+  },
+  {
+    name: "tea",
+    href: "/tea/",
+    aliases: ["gongfu", "gaiwan", "oolong", "matcha", "kettle", "teapot"],
+    blurb: "Six teas, a kettle and a tea pet",
+  },
+  {
+    name: "platform",
+    href: "/platform/",
+    aliases: ["gym", "lift", "lifting", "barbell", "deadlift", "weights"],
+    blurb: "A barbell that gets heavier as you rest",
+  },
+  {
+    name: "exhibits",
+    href: "/exhibits/",
+    aliases: ["art", "exhibit", "pieces", "museum", "toys"],
+    blurb: "Small worlds, left running",
+  },
 ];

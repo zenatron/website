@@ -1,0 +1,35 @@
+---
+/**
+ * Bees: a wild comb on a branch over a meadow, and a colony that belongs to
+ * whoever's looking. See scripts/hive.ts.
+ */
+import Plain from "@/layouts/Plain.astro";
+import Exhibit from "@/components/plain/Exhibit.astro";
+---
+
+<Plain
+  fixed
+  title="Bees — Phil Vishnevsky"
+  description="A hive drawn in pixels: bees forage a meadow you plant, honey trickles into the comb a trip at a time, and you harvest it by the jar."
+  ogSlug="bees"
+>
+  <Exhibit name="bees" hue="gold">
+    <Fragment slot="motto">small wings,<br /> slow honey</Fragment>
+    <Fragment slot="title">Bees</Fragment>
+    <Fragment slot="lede">
+      A wild comb on a branch, and a colony that’s yours: it lives in this browser. Honey comes in a trip at a time, even while
+      you’re away.
+    </Fragment>
+    <Fragment slot="actions">
+      <button type="button" data-action="bee">+ bee</button>
+      <button type="button" data-action="harvest">harvest</button>
+    </Fragment>
+    <Fragment slot="hint">click the meadow to plant · the comb to harvest · drag the jar, a flower or a bee</Fragment>
+  </Exhibit>
+</Plain>
+
+<script>
+  import { mountHive } from "@/scripts/hive";
+  const root = document.querySelector<HTMLElement>("[data-exhibit='bees']");
+  if (root) mountHive(root);
+</script>

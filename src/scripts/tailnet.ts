@@ -22,6 +22,7 @@
  * is lit over it, so the text stays legible.
  */
 import type { Hue, Peer } from "@/data/tailnet";
+import { whenStyled } from "./styled";
 
 const PITCH = 8; // css px from one cell to the next
 const BLOCK = 6; // a cell's lit square
@@ -947,6 +948,11 @@ export function mountTailnet(root: HTMLElement, peers: Peer[]) {
     if (still) draw(performance.now());
   });
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // If the stylesheet hadn't applied when the colours were first read.
+  whenStyled(() => {
+    readColors();
+    if (still) draw(performance.now());
+  });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
   root.addEventListener("pointerdown", onPointerDown);
   root.addEventListener("pointermove", onPointerMove);

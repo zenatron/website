@@ -1,0 +1,31 @@
+---
+/**
+ * The rack: the homelab as an exhibit, running the services the home
+ * page's mesh lists. See scripts/rack.ts.
+ */
+import Plain from "@/layouts/Plain.astro";
+import Exhibit from "@/components/plain/Exhibit.astro";
+---
+
+<Plain
+  fixed
+  title="Rack — Phil Vishnevsky"
+  description="The homelab drawn in pixels, running its services by the hour: blow the dust out of the fans, swap the failing drive, keep it up."
+  ogSlug="rack"
+>
+  <Exhibit name="rack" hue="teal">
+    <Fragment slot="motto">somebody has to<br /> dust the fans</Fragment>
+    <Fragment slot="title">Rack</Fragment>
+    <Fragment slot="lede">
+      The homelab, with its services lit by how busy they are at this hour. It keeps running while you’re away: dust builds
+      up, and now and then a drive gives out.
+    </Fragment>
+    <Fragment slot="hint">drag the can over the fans · pull a failing drive, slot in the spare · click a service to restart it</Fragment>
+  </Exhibit>
+</Plain>
+
+<script>
+  import { mountRack } from "@/scripts/rack";
+  const root = document.querySelector<HTMLElement>("[data-exhibit='rack']");
+  if (root) mountRack(root);
+</script>
