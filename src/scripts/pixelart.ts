@@ -8,6 +8,7 @@
  * always hold still for reduced motion. Colours come from the theme
  * tokens, so the art follows light and dark.
  */
+import { whenStyled } from "./styled";
 
 const PITCH = 8;
 const BLOCK = 6;
@@ -541,6 +542,11 @@ function mount(el: HTMLElement, still: boolean) {
     if (still) draw(3);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    pal = palette(el);
+    if (still) draw(3);
+  });
+  // If the stylesheet hadn't applied when the palette was first read.
+  whenStyled(() => {
     pal = palette(el);
     if (still) draw(3);
   });

@@ -9,6 +9,7 @@
  * [data-avoid] keeps its cells dark, so the text over the art stays
  * legible.
  */
+import { whenStyled } from "./styled";
 
 export type Named =
   | "violet"
@@ -250,8 +251,12 @@ export class Field {
   }
 }
 
-/** Calls back when the theme changes, by toggle or by the system. */
+/**
+ * Calls back when the theme changes, by toggle or by the system, and once
+ * the stylesheet lands if it hadn't when the scene first read its colours.
+ */
 export function onTheme(cb: () => void) {
+  whenStyled(cb);
   new MutationObserver(cb).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
