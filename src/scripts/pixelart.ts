@@ -244,6 +244,30 @@ const MOTIFS: Record<string, Motif> = {
     return { v: 0.12 + ((d - 6) / 3) * 0.3 };
   },
 
+  /**
+   * The hexagon off Cubicle's box: rings warm on the left and cool on the
+   * right, a band running up from one side and down from the other, and a
+   * light that travels in through the rings.
+   */
+  cubicle({ i, j, cols, rows, t }) {
+    const R = Math.max(9, rows * 0.34);
+    const x = i - (cols / 2 - 0.5),
+      y = j - rows * 0.54;
+    const ax = Math.abs(x),
+      hex = Math.max(ax, ax / 2 + Math.abs(y) * 0.866);
+    const band = R / 6.5;
+    const lane = x * y < 0 && ax > R - band * 3 ? ax : hex;
+    const ring = Math.floor((R - lane) / band);
+    if (ring < 0) return null;
+    // The middle is dark, with a cell of paper around it.
+    if (ring >= 4) return hex < R - band * 4 ? { v: 0.85 } : null;
+    if (ring === 3) return { v: 0.12 };
+    const warm: Named[] = ["rose", "ember", "orange"];
+    const cool: Named[] = ["blue", "blue", "teal"];
+    const wave = 0.5 + 0.5 * Math.sin(t * 1.6 - ring * 1.1 + (x < 0 ? 0 : Math.PI));
+    return { v: 0.55 + 0.4 * wave, tone: (x < 0 ? warm : cool)[ring] };
+  },
+
   // ── Page covers ────────────────────────────────────────────
   // Each draws in the lower part of the band, below where the nav sits.
 

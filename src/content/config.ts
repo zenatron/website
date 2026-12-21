@@ -29,7 +29,7 @@ const projects = defineCollection({
     /** Phil's part in it, when it isn't his alone. */
     role: z.string().optional(),
     /** The pixel art drawn for it; see scripts/pixelart.ts. */
-    motif: z.enum(["notch", "ledger", "waveform", "diff", "pi", "clusters"]).optional(),
+    motif: z.enum(["notch", "ledger", "waveform", "diff", "pi", "cubicle", "clusters"]).optional(),
     slug: z.string().optional(),
     date: z.string().optional(),
     tags: z.array(z.string()).optional().default([]),

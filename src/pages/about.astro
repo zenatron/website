@@ -62,7 +62,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
                 {t.links.length > 0 && (
                   <p class="links">
                     {t.links.map((l) => (
-                        <a class="ink dim" href={l.href} target="_blank" rel="noopener">{l.label}</a>
+                        <a class="ink dim" href={l.href} {...(l.href.startsWith("http") && { target: "_blank", rel: "noopener" })}>{l.label}</a>
                       ))}
                   </p>
                 )}

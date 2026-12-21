@@ -23,7 +23,7 @@ const entry = z
     end: when.or(z.literal("present")).describe('YYYY, YYYY-MM or "present"'),
     about: z.string().optional().describe("One or two sentences, for the timeline on /about"),
     bullets: z.array(z.string()).default([]).describe("The PDF's bullet points"),
-    links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
+    links: z.array(z.object({ label: z.string(), href: z.string().describe("A full address, or a path on this site") })).default([]),
     on: z
       .array(z.enum(["site", "pdf"]))
       .min(1)

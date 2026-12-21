@@ -23,7 +23,10 @@
         "Took second place in a competitive startup pitch competition, winning $11,000 in grants.",
         "Ran design, development and marketing, bringing cost-per-lead down 78%."
       ],
-      "links": [{ "label": "underscore.games", "href": "https://underscore.games" }]
+      "links": [
+        { "label": "Cubicle", "href": "/projects/cubicle/" },
+        { "label": "underscore.games", "href": "https://underscore.games" }
+      ]
     },
     {
       "kind": "work",
