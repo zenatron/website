@@ -1,12 +1,10 @@
 ---
 title: "Ledger: Ask Before You Buy"
-date: "2026-10-11"
-readingTime: "3min"
+date: "2026-12-21"
+readingTime: "4min"
 excerpt: "I built a budget app that makes me ask before I spend. It has stopped a few purchases, and I haven’t paid a dollar of card interest."
 tags: ["sveltekit", "self-hosted", "postgres"]
 ---
-
-{/* DRAFT, complete. Moves to src/content/blog/ when Phil says so; set `date` to that day. */}
 
 Every purchase in Ledger is either a request or a record, and each member's
 policy decides which, so one person checks in before anything over fifty
@@ -52,6 +50,20 @@ pay a dollar of interest on them. They're just agents of free cash back now.
 Pocket ID handles who gets in, with passkeys only, so Ledger never has a password
 to store. Setting it up was quite simple. The [SSO post](/blog/sso-for-self-hosted-apps/)
 covers how the pieces fit together.
+
+## Making it feel like an iPhone app
+
+We use Ledger on our phones, usually standing in a store, so it had to feel like
+an app. It's a website that you add to your home screen. From there it opens in
+its own window, sends real notifications and shows the last pages you saw when
+there's no signal. iPhones don't offer an install button for this the way other
+phones do, so Ledger walks you through Add to Home Screen itself.
+
+The rest was small things you only notice when they're wrong. The tab bar
+drifted when a scroll kept gliding, and it sat on top of the keyboard while you
+typed, so it's now pinned in one case and hidden in the other. I even found
+a workaround that made haptics work on iPhone, then took it out the same day
+because it wasn't reliable.
 
 ## Running it myself
 

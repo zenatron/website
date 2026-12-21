@@ -23,6 +23,7 @@
 
 ## Writing — other
 
+- [Ledger: Ask Before You Buy](https://pvi.sh/blog/building-ledger/): Why Phil built and self-hosts a household budget app with purchase requests and savings buckets.
 - [How This Blog Renders MDX](https://pvi.sh/blog/how-this-mdx-blog-works/): The Astro and MDX pipeline behind this site — what runs at build time, what ships to the browser, and why that is almost nothing.
 - [Principles](https://pvi.sh/blog/principles/): Twelve principles that guide Phil's life and work, including why you should spend real money on anything that separates you from the ground.
 
