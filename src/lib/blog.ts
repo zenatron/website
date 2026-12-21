@@ -11,7 +11,7 @@ export type BlogPostEntry = CollectionEntry<"blog">;
  */
 export const POST_SERIES: { key: string; label: string; title: string; hue: "violet" | "orange" | "blue" | "green" }[] = [
   { key: "homelab-networking", label: "homelab & networking", title: "Homelab & networking", hue: "blue" },
-  { key: "data-mining", label: "data mining coursework", title: "Data mining coursework", hue: "violet" },
+  { key: "data-mining", label: "coursework", title: "Coursework", hue: "violet" },
 ];
 
 export async function getAllBlogPosts() {

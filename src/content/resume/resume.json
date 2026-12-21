@@ -99,8 +99,12 @@
     }
   ],
   "projects": [
-    { "slug": "ledger" },
-    { "slug": "preamble" },
+    {
+      "slug": "notchapp",
+      "line": "Turns the MacBook notch into a live hub: search, music, calendar, files, stats and coding agents, in native Swift."
+    },
+    { "slug": "ledger", "line": "Self-hosted budget tracker for households, with spending requests, approval policies and a live demo." },
+    { "slug": "preamble", "line": "Terminal music-library manager that scans, de-duplicates and enriches a FLAC collection." },
     { "slug": "diffl" },
     {
       "title": "Ninerbay",

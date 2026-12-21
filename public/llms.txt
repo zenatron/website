@@ -44,4 +44,4 @@
 - GitHub: https://github.com/zenatron · LinkedIn: https://www.linkedin.com/in/philvishnevsky/ · Bluesky: https://bsky.app/profile/zenatron.bsky.social
 - Studio: Underscore Games (https://underscore.games) — games and tools for game developers.
 - Education: BS Computer Science, UNC Charlotte, 4.0 GPA.
-- Data-mining coursework posts (twelve weekly prep notes) exist at /blog/week-2-prep/ through /blog/week-12-prep/ and /blog/midterm-1-review-algorithms/; they are class notes and kept out of search indexes.
+- Coursework posts (eleven weekly data-mining prep notes and an algorithms study guide) exist at /blog/week-2-prep/ through /blog/week-12-prep/ and /blog/midterm-1-review-algorithms/; they are class notes and kept out of search indexes.

@@ -44,6 +44,7 @@ const {
   articleTags,
 } = Astro.props;
 
+const onVercel = Boolean(process.env.VERCEL);
 const ogUrl = new URL(`/og/${ogSlug}.png`, Astro.site).href;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -130,6 +131,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
       import "@/scripts/theme";
     </script>
     {schema && <JsonLd schema={schema} />}
+    {/* Vercel's page counts: no cookies, nobody identified. Served by Vercel, so only there. */}
+    {onVercel && <script is:inline defer src="/_vercel/insights/script.js" />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

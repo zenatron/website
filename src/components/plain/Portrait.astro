@@ -1,0 +1,48 @@
+---
+/** Phil, in the site's cells (see lib/portrait.ts). The parent sets --art-hue. */
+import { PORTRAIT, portraitLayers } from "@/lib/portrait";
+
+const themes = [
+  { name: "paper", layers: await portraitLayers("paper") },
+  { name: "night", layers: await portraitLayers("night") },
+];
+---
+
+<svg class="portrait" viewBox={`0 0 ${PORTRAIT.width} ${PORTRAIT.height}`} role="img" aria-label="Portrait of Phil Vishnevsky, drawn in pixels">
+  {
+    themes.map(({ name, layers }) => (
+      <g class={name}>
+        {layers.map((l) => <path class={l.hue ? "hue" : undefined} d={l.d} opacity={l.opacity} />)}
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: var(--fg);
+  }
+  .hue {
+    fill: var(--art-hue, var(--c-accent));
+  }
+  .night {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .paper {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .night {
+    display: inline;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .paper {
+      display: none;
+    }
+    :global(:root:not([data-theme="light"])) .night {
+      display: inline;
+    }
+  }
+</style>

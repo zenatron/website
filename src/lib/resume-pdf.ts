@@ -29,8 +29,8 @@ export async function resumePdf(): Promise<Buffer> {
     if (!("slug" in p)) return p;
     const found = all.find((e) => projectSlug(e) === p.slug);
     if (!found) throw new Error(`resume.json lists the project "${p.slug}", which isn't in src/content/projects`);
-    const { title, description, tags, live, github } = found.data;
-    return { title, line: p.line ?? description, tags, url: live ?? github };
+    const { title, description, role, tags, live, github } = found.data;
+    return { title, line: p.line ?? description, role, tags, url: live ?? github };
   });
 
   const doc = new PDFDocument({
@@ -123,7 +123,7 @@ export async function resumePdf(): Promise<Buffer> {
 
   section("Projects");
   for (const p of projects) {
-    heading(p.title, p.tags.slice(0, 4).join(", "), p.url ? bare(p.url) : "", p.url);
+    heading(p.title, ["role" in p && p.role, p.tags.slice(0, 4).join(", ")].filter(Boolean).join(" · "), p.url ? bare(p.url) : "", p.url);
     bullets([p.line]);
     doc.y += 2.5;
   }

@@ -26,6 +26,8 @@ const projects = defineCollection({
     tagline: z.string().optional(),
     description: z.string().optional().default(""),
     type: z.string().optional().default("other"),
+    /** Phil's part in it, when it isn't his alone. */
+    role: z.string().optional(),
     /** The pixel art drawn for it; see scripts/pixelart.ts. */
     motif: z.enum(["notch", "ledger", "waveform", "diff", "pi", "clusters"]).optional(),
     slug: z.string().optional(),

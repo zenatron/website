@@ -47,13 +47,13 @@ interface OGOptions {
    * pixel art, captured from their previews. Drawn at its own size and
    * cropped to the card, never scaled, so the cells stay sharp.
    */
-  art?: string;
+  art?: string | Buffer;
 }
 
 const ART_W = 512;
 
-function artImage(file: string) {
-  const png = readFileSync(join(process.cwd(), "src", "assets", "og", file));
+function artImage(art: string | Buffer) {
+  const png = typeof art === "string" ? readFileSync(join(process.cwd(), "src", "assets", "og", art)) : art;
   // Satori wants an image's size up front; a PNG keeps it in its header.
   return {
     src: `data:image/png;base64,${png.toString("base64")}`,
