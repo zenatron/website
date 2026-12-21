@@ -8,8 +8,11 @@
       "role": "Software Engineer",
       "start": "2026",
       "end": "present",
-      "about": "Software for internal and external customers.",
-      "bullets": ["Build software for internal and external customers."]
+      "about": "Engineering test software and tools for internal teams and external customers, in Python, Rust and TypeScript, plus faster deployment and development workflows.",
+      "bullets": [
+        "Build engineering test software and tools for internal teams and external customers in Python, Rust and TypeScript.",
+        "Improved internal processes and software deployment, and sped up the team's development workflows."
+      ]
     },
     {
       "kind": "founder",
@@ -49,8 +52,8 @@
       "about": "A Rust TCP server that automates device testing across Windows, Linux and ARM, used by 30+ engineers. JSON test sequences that run 10× faster, and C++ Modbus control for stepper motors that cut manual calibration time by 95%.",
       "bullets": [
         "Designed and developed a Rust WebSocket and TCP server that automates device testing on Windows, Linux and ARM targets, used by 30+ engineers.",
-        "Implemented loadable, editable JSON command palettes to define and run complex test sequences, speeding up testing by 10×.",
-        "Engineered C++ control modules over Modbus for stepper motors and absolute encoders, cutting manual calibration time by 95%.",
+        "Implemented editable JSON command palettes for complex test sequences, raising test throughput 10×.",
+        "Engineered C++ Modbus control for stepper motors and absolute encoders, cutting manual calibration time by 95%.",
         "Optimized the core C++ framework for ARM across four projects, with earlier error discovery, logging and handling."
       ]
     },
