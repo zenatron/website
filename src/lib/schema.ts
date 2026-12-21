@@ -5,6 +5,7 @@
  */
 import { COPYRIGHT_YEAR, LOCATION, SITE } from "@/data/site";
 import { CURRENT_JOB } from "@/data/about";
+import { RESUME } from "@/data/resume";
 import { links } from "@/lib/links";
 
 const URL_ = SITE.url.replace(/\/+$/, "");
@@ -43,8 +44,9 @@ export function personSchema() {
     url: `${URL_}/`,
     image: `${URL_}/og/about.png`,
     jobTitle: CURRENT_JOB.role,
+    knowsAbout: RESUME.skills.flatMap((s) => s.items),
     worksFor: { "@type": "Organization", name: CURRENT_JOB.title },
-    description: `Full-stack engineer in ${LOCATION} building servers, web apps, and games.`,
+    description: `${RESUME.headline} in ${LOCATION} building servers, web apps, and games.`,
     email: `mailto:${SITE.email}`,
     address: {
       "@type": "PostalAddress",

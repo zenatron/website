@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content";
+import { resumeSchema } from "../lib/resume-schema";
 
 const blog = defineCollection({
   type: "content",
@@ -62,4 +63,7 @@ const unpublished = defineCollection({
   type: "content",
 });
 
-export const collections = { blog, projects, unpublished };
+/** One file, resume.json. A collection so Astro validates it and the editor gets its schema; read through src/data/resume.ts. */
+const resume = defineCollection({ type: "data", schema: resumeSchema });
+
+export const collections = { blog, projects, resume, unpublished };

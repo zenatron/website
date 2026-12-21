@@ -20,7 +20,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
 <Plain
   title="About — Phil Vishnevsky"
   ogSlug="about"
-  description="Phil Vishnevsky: software engineer, homelab tinkerer and game studio co-founder in ${LOCATION}."
+  description={`Phil Vishnevsky: software engineer, homelab tinkerer and game studio co-founder in ${LOCATION}.`}
   schema={profilePageSchema()}
 >
   <PageCover motif="timeline" seed="about" hue="violet" />
@@ -57,11 +57,9 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
                   {t.role && <span class="dim"> · {t.role}</span>}
                 </p>
                 <p class="desc">{t.description}</p>
-                {t.links && t.links.filter((l) => l.href.startsWith("http")).length > 0 && (
+                {t.links.length > 0 && (
                   <p class="links">
-                    {t.links
-                      .filter((l) => l.href.startsWith("http"))
-                      .map((l) => (
+                    {t.links.map((l) => (
                         <a class="ink dim" href={l.href} target="_blank" rel="noopener">{l.label}</a>
                       ))}
                   </p>
@@ -74,7 +72,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
     </section>
 
     <section>
-      <h2>now <span class="dim">· {nowUpdated}</span></h2>
+      <h2>now <span>· {nowUpdated}</span></h2>
       <div class="now">
         {
           NOW.map((g) => (

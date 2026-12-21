@@ -1,6 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import { generateOGImage } from "@/lib/og";
+import { RESUME } from "@/data/resume";
 import { LOCATION } from "@/data/site";
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -9,7 +10,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
   const paths = [
     // Static pages
-    { params: { slug: "home" }, props: { title: "Phil Vishnevsky", subtitle: `Full-stack engineer in ${LOCATION}`, type: "page", tags: [] } },
+    { params: { slug: "home" }, props: { title: "Phil Vishnevsky", subtitle: `${RESUME.headline} in ${LOCATION}`, type: "page", tags: [] } },
     { params: { slug: "blog" }, props: { title: "Writing", subtitle: "Thoughts on code, tools, and building things", type: "page", tags: [] } },
     { params: { slug: "projects" }, props: { title: "Projects", subtitle: "My experiments, projects, and failures", type: "page", tags: [] } },
     { params: { slug: "about" }, props: { title: "About", subtitle: "The story so far", type: "page", tags: [] } },
@@ -61,7 +62,7 @@ export const GET: APIRoute = async ({ props }) => {
 
   const png = await generateOGImage({ title, subtitle, type, tags, art });
 
-  return new Response(png, {
+  return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",
       "Cache-Control": "public, max-age=31536000, immutable",
