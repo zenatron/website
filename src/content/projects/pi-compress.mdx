@@ -35,8 +35,8 @@ It works. The output is consistently larger than the input.
 <Callout type="note" title="The flaw at the center of it">
 π contains only the digits 0–9, so the search can only ever match hex strings
 that happen to contain no letters. `1234` might be found. `4a8b` never will.
-Roughly a third of all byte pairs are unreachable by construction, and each one
-falls back to storing itself — plus an index.
+Only 100 of the 256 possible bytes are written without a letter, so 61% of them
+are unreachable by construction, and each one falls back to storing itself — plus an index.
 </Callout>
 
 <TerminalFrame title="the output">

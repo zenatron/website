@@ -17,10 +17,10 @@ const { type = "info", title, class: className } = Astro.props;
 const label = title ?? type[0].toUpperCase() + type.slice(1);
 ---
 
-<aside class:list={["callout", type, className]}>
+<div role="note" class:list={["callout", type, className]}>
   <p class="label">{label}</p>
   <div class="body"><slot /></div>
-</aside>
+</div>
 
 <style>
   .callout {

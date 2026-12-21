@@ -80,6 +80,30 @@
   content: " · ";
   opacity: calc(1 - (1 - 0.6) * var(--fade));
 }
+.a-toc {
+  margin-bottom: 3rem;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.a-toc summary {
+  width: fit-content;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.a-toc ol {
+  margin-top: 0.75rem;
+  padding-left: 2.25rem;
+  line-height: 1.9;
+  color: var(--fg-muted);
+}
+.a-toc a {
+  color: var(--fg);
+}
+.a-toc a:hover,
+.a-toc a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .a-foot {
   margin-top: 4rem;
   padding-top: 1.5rem;

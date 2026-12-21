@@ -1,7 +1,7 @@
 ---
 title: "How This Blog Renders MDX"
 date: "2025-02-21"
-updated: "2026-09-27"
+updated: "2026-12-21"
 readingTime: "22min"
 excerpt: "The Astro and MDX pipeline behind this site: what runs at build time, what ships to the browser, and why that is almost nothing."
 tags: ["mdx", "astro", "performance", "web-dev"]
@@ -116,7 +116,7 @@ The plugins are configured once in `astro.config.mjs` and apply to all Markdown 
 
 ```javascript title="astro.config.mjs"
 export default defineConfig({
-  integrations: [tailwind({ applyBaseStyles: false }), mdx(), sitemap()],
+  integrations: [mdx(), sitemap()],
   markdown: {
     remarkPlugins: [remarkMath, remarkGfm],
     rehypePlugins: [rehypeSlug, rehypeKatex, rehypeWrapTables],
@@ -165,7 +165,7 @@ jellyfin.example.com {
 
 ## Table of contents + heading extraction
 
-I wanted a TOC on every post. Astro makes this easy — when you call `post.render()`, it returns a `headings` array alongside the compiled `Content` component:
+I wanted a TOC on every long post. Astro makes this easy — when you call `post.render()`, it returns a `headings` array alongside the compiled `Content` component:
 
 ```typescript
 const rendered = await post.render();
@@ -173,10 +173,10 @@ const headings = rendered.headings ?? [];
 // Each heading: { slug: string, text: string, depth: number }
 ```
 
-These headings are extracted by `rehype-slug` during compilation, so the IDs are stable across builds. The outline component receives them, indents each h3 under its h2, and a small script highlights the section you're in. It tracks scroll position rather than using `IntersectionObserver`, so the current heading is the last one you've passed — an observer fires from the middle of the viewport and jumps around.
+These headings are extracted by `rehype-slug` during compilation, so the IDs are stable across builds. The page keeps the h2s and, when there are six or more, lists them at the top in a `<details>`, folded until you want it.
 
 <Callout type="note" title="Tiny performance win" showEmoji={true}>
-Heading extraction happens once at build time. The client-side TOC just receives the pre-built list and handles scroll tracking — no parsing needed in the browser.
+Heading extraction happens once at build time. The list is plain links in the HTML, so it needs no script at all.
 </Callout>
 
 ## Creating custom MDX components
@@ -231,6 +231,8 @@ Here's what I've got available:
 | `Diagram` | Static | Inlines an SVG diagram so it picks up the site's theme |
 | `NerdCorner` | Static | A collapsible deep dive — a `<details>`, so it works without JS |
 | `TerminalFrame` | Static | A window frame around terminal output |
+| `CodeGroup` | Interactive | Tabs over a few versions of the same snippet |
+| `Gallery` | Interactive | Screenshots to step through, with captions |
 | `Counter` | Interactive | Counter demo, with a few lines of inline script |
 
 The constraint is intentional: fewer components means fewer ways for content to break over time.
@@ -323,7 +325,7 @@ Clean URLs like `/blog/my-post-slug` are handled automatically by Astro's file-b
 Astro's architecture means most performance concerns are already handled:
 
 1. **Zero JS by default** — blog content ships as pure HTML, with no framework runtime at all
-2. **Small scripts for interactivity** — the outline, the theme toggle, the explorer, and the odd interactive MDX component
+2. **Small scripts for interactivity** — the theme toggle, the copy buttons, the pixel art, and the odd interactive MDX component
 3. **Build-time compilation** — MDX is compiled once, not on every request
 
 ### Performance optimizations I've made
@@ -333,7 +335,7 @@ Astro's architecture means most performance concerns are already handled:
 ```astro
 const hasMath = /\$\$|\\\(|\\\[|\$[^$\n]+\$/.test(post.body ?? "");
 ---
-<Shell math={hasMath}>
+<Plain math={hasMath}>
 ```
 
 **Diagrams are inlined** — an SVG loaded through `<img>` is its own document and can't see the page's CSS, so it would be stuck in whatever colors it was drawn in. The `Diagram` component reads the file at build time and inlines it, which makes every diagram follow the theme and saves a request each.
@@ -344,7 +346,7 @@ const hasMath = /\$\$|\\\(|\\\[|\$[^$\n]+\$/.test(post.body ?? "");
 
 Astro renders everything to static HTML first. Unlike a traditional SPA, where the whole page is a JavaScript application, the page here is finished before any script runs; the scripts only add behavior to HTML that already works.
 
-Moving between pages uses Astro's [view transitions](https://docs.astro.build/en/guides/view-transitions/): the titlebar, tabs, explorer and status bar stay where they are, and only the content pane swaps, the way an app window changes documents. With JavaScript off, the same links are ordinary page loads.
+Moving between pages uses the browser's own [cross-document view transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): a few lines of CSS, with no client-side router. In a browser without them, or with reduced motion on, the same links are ordinary page loads.
 
 ## The parts I don't want to compromise on
 
@@ -372,7 +374,7 @@ For my current post volume, build-time compilation is a trade-off I'm happy with
 
 ## What I'd improve next
 
-- **Prebuilt search index** for faster filtering in the explorer — consider [Fuse.js](https://fusejs.io/) or [Pagefind](https://pagefind.app/)
+- **Prebuilt search index** behind a search box — the build already writes one with [Pagefind](https://pagefind.app/)
 - **Image optimization** with Astro's `<Image>` component for automatic format conversion and responsive sizing in posts (the photos page already does this, with its own script)
 
 View transitions and an RSS feed were on this list once; both have shipped.

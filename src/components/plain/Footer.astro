@@ -1,0 +1,37 @@
+---
+/** The foot of every page that scrolls: the ways to reach Phil, and the pages the nav leaves out. */
+import { COPYRIGHT, SITE } from "@/data/site";
+
+const LINKS = [
+  { label: "say hi", href: "/say-hi/" },
+  { label: "resume", href: SITE.resume },
+  { label: "dock", href: "/dock/" },
+  { label: "source", href: SITE.repo },
+];
+---
+
+<footer class="foot">
+  <span>{COPYRIGHT}</span>
+  <ul>
+    {LINKS.map(({ label, href }) => <li><a class="ink" href={href}>{label}</a></li>)}
+  </ul>
+</footer>
+
+<style>
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 0 var(--gutter) 2.5rem;
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  ul {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

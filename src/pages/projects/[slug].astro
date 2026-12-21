@@ -78,6 +78,7 @@ const next = peers.length > 1 ? card(peers[(i + 1) % peers.length]) : null;
   description={entry.data.description}
   ogSlug={`projects/${slug}`}
   math={hasMath}
+  noindex={coursework}
   schema={creativeWorkSchema({
     name: entry.data.title,
     description: entry.data.description,

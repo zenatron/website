@@ -1,6 +1,6 @@
 # pvi.sh — Phil Vishnevsky
 
-> Personal site of Phil Vishnevsky, a full-stack software engineer in Hartford, CT who builds servers, web apps, and games, runs a homelab at 99.99% uptime, and co-founded Underscore Games. The site carries his technical writing — practical guides on VPNs, Tailscale, self-hosting, reverse proxies, and single sign-on — and his projects. Writing feed: https://pvi.sh/rss.xml
+> Personal site of Phil Vishnevsky, a software engineer in Hartford, CT who builds servers, web apps, and games, runs a homelab at 99.99% uptime, and co-founded Underscore Games. The site carries his technical writing — practical guides on VPNs, Tailscale, self-hosting, reverse proxies, and single sign-on — and his projects. Writing feed: https://pvi.sh/rss.xml
 
 ## Pages
 
@@ -8,6 +8,9 @@
 - [Projects](https://pvi.sh/projects/): Everything Phil has built, from a self-hosted budget tracker to a Rust FLAC library manager.
 - [Writing](https://pvi.sh/blog/): Technical guides and notes, newest first.
 - [Dock](https://pvi.sh/dock/): The apps and tools Phil actually uses, and why.
+- [Photos](https://pvi.sh/photos/): Shot on iPhone, edited on iPhone and Mac.
+- [Exhibits](https://pvi.sh/exhibits/): Six full-screen pixel pieces that keep going in the visitor's browser: [bees](https://pvi.sh/bees/), [bonsai](https://pvi.sh/bonsai/), [star trails](https://pvi.sh/startrails/), a homelab [rack](https://pvi.sh/rack/), [tea](https://pvi.sh/tea/) and a lifting [platform](https://pvi.sh/platform/).
+- [Resume](https://pvi.sh/downloads/Resume_Phil_Vishnevsky.pdf): One-page PDF.
 - [Say hi](https://pvi.sh/say-hi/): Email, calendar link, and profiles — GitHub, LinkedIn, Bluesky, Ko-fi.
 
 ## Writing — homelab and networking guides
