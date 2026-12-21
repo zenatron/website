@@ -1,14 +1,12 @@
 ---
 title: "Ledger: Ask Before You Buy"
 date: "2026-10-11"
-excerpt: "A household budget app built around one question, whether a purchase needs a yes first, and why it runs on my own server."
+readingTime: "3min"
+excerpt: "I built a budget app that makes me ask before I spend. It has stopped a few purchases, and I haven’t paid a dollar of card interest."
 tags: ["sveltekit", "self-hosted", "postgres"]
 ---
 
-{/*
-  DRAFT. Moves to src/content/blog/ when it's done. The facts here are
-  lifted from /projects/ledger; the TODOs are the parts only you know.
-*/}
+{/* DRAFT, complete. Moves to src/content/blog/ when Phil says so; set `date` to that day. */}
 
 Every purchase in Ledger is either a request or a record, and each member's
 policy decides which, so one person checks in before anything over fifty
@@ -34,9 +32,9 @@ It had gotten easy to spend money on things, and I wanted a chance to be kept in
 check. So Ledger lets me ask. A request goes to my partner before I buy, and it
 has stopped a few purchases of mine, things I wanted but didn't really need.
 
-It helps even when the answer is yes. There's an old piece of advice about
-sleeping on it: set a purchase aside for a few days, then see if you still want
-it. A request has that pause built in.
+Then there's the old advice to sleep on it: set a purchase aside for a few days,
+then see if you still want it. Ledger has a button for that. The purchase goes
+to sleep and comes back when the time is up, and by then I usually know.
 
 ## Buckets
 
@@ -51,12 +49,32 @@ pay a dollar of interest on them. They're just agents of free cash back now.
 
 ## Login without passwords
 
-Authentication is Pocket ID over OIDC, passkeys only, the same setup as the
-[SSO post](/blog/sso-for-self-hosted-apps/).
+Pocket ID handles who gets in, with passkeys only, so Ledger never has a password
+to store. Setting it up was quite simple. The [SSO post](/blog/sso-for-self-hosted-apps/)
+covers how the pieces fit together.
 
-Pocket ID handles who gets in, so Ledger never has a password to store. Setting
-it up was quite simple.
+## Running it myself
 
-## Why self-hosted
+I'd like to have a good outage story here, but it's been stable and boring. It
+just works. The server has backups and redundant drives underneath it, and my
+partner uses it all the time, which is the best review it could get.
 
-{/* TODO: the project page has a section on this; the post can tell the story behind it. */}
+## The part I couldn't solve
+
+The biggest limitation is syncing with banks and cards directly. I built it
+anyway, read-only, through [SimpleFIN](https://www.simplefin.org/), a much
+cheaper alternative to Plaid. It didn't work with some of the cards I actually
+use, like Apple Card and Walmart's newer OnePay card. Plaid costs more than I
+wanted to pay, and as far as I could tell it wouldn't have covered Apple Card
+either.
+
+So those purchases still go in by hand. It's the same chore I had with the
+spreadsheet, except now it happens at the moment I'm deciding whether to buy the
+thing, which is when I should be thinking about it.
+
+## Try it
+
+I'd love for other people to use it. There's a [live demo](https://ledger.pvi.sh)
+that needs no signup and runs in your browser on made-up data, and the
+[code is on GitHub](https://github.com/zenatron/ledger) if you want to run your
+own.
