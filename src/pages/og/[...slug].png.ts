@@ -1,6 +1,9 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import { generateOGImage } from "@/lib/og";
+import { RESUME } from "@/data/resume";
+import { DARK } from "@/lib/palette";
+import { portraitPng } from "@/lib/portrait";
 import { LOCATION } from "@/data/site";
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -9,10 +12,10 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
   const paths = [
     // Static pages
-    { params: { slug: "home" }, props: { title: "Phil Vishnevsky", subtitle: `Full-stack engineer in ${LOCATION}`, type: "page", tags: [] } },
+    { params: { slug: "home" }, props: { title: "Phil Vishnevsky", subtitle: `${RESUME.headline} in ${LOCATION}`, type: "page", tags: [] } },
     { params: { slug: "blog" }, props: { title: "Writing", subtitle: "Thoughts on code, tools, and building things", type: "page", tags: [] } },
     { params: { slug: "projects" }, props: { title: "Projects", subtitle: "My experiments, projects, and failures", type: "page", tags: [] } },
-    { params: { slug: "about" }, props: { title: "About", subtitle: "The story so far", type: "page", tags: [] } },
+    { params: { slug: "about" }, props: { title: "About", subtitle: `${RESUME.headline} in ${LOCATION}`, type: "page", tags: [], portrait: true } },
     { params: { slug: "say-hi" }, props: { title: "Say hi", subtitle: "Email, a call, or wherever else I am", type: "page", tags: [] } },
     { params: { slug: "photos" }, props: { title: "Photos", subtitle: "Shot on iPhone, edited on iPhone & Mac", type: "page", tags: [] } },
     { params: { slug: "dock" }, props: { title: "Dock", subtitle: "The apps I use, and things worth opening", type: "page", tags: [] } },
@@ -51,17 +54,19 @@ export const getStaticPaths: GetStaticPaths = async () => {
 };
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, subtitle, type, tags, art } = props as {
+  const { title, subtitle, type, tags, art, portrait } = props as {
     title: string;
     subtitle: string;
     type: string;
     tags: string[];
     art?: string;
+    /** The portrait from /about, drawn for the card. */
+    portrait?: boolean;
   };
 
-  const png = await generateOGImage({ title, subtitle, type, tags, art });
+  const png = await generateOGImage({ title, subtitle, type, tags, art: portrait ? await portraitPng(500, DARK.text, DARK.violet) : art });
 
-  return new Response(png, {
+  return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",
       "Cache-Control": "public, max-age=31536000, immutable",

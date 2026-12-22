@@ -7,6 +7,8 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
+    "typecheck": "astro sync && tsc --noEmit",
+    "check:site": "node scripts/check-site.mjs",
     "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -21,6 +23,7 @@
     "@shikijs/transformers": "3.23.0",
     "astro": "^5.7.13",
     "katex": "^0.16.28",
+    "pdfkit": "^0.21.0",
     "rehype-katex": "^7.0.1",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.0",
@@ -29,6 +32,7 @@
     "sharp": "^0.34.5"
   },
   "devDependencies": {
+    "@types/pdfkit": "^0.17.7",
     "exifr": "^7.1.3",
     "pagefind": "^1.5.2",
     "prettier": "^3.5.3",

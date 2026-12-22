@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content";
+import { resumeSchema } from "../lib/resume-schema";
 
 const blog = defineCollection({
   type: "content",
@@ -25,8 +26,10 @@ const projects = defineCollection({
     tagline: z.string().optional(),
     description: z.string().optional().default(""),
     type: z.string().optional().default("other"),
+    /** Phil's part in it, when it isn't his alone. */
+    role: z.string().optional(),
     /** The pixel art drawn for it; see scripts/pixelart.ts. */
-    motif: z.enum(["notch", "ledger", "waveform", "diff", "pi", "clusters"]).optional(),
+    motif: z.enum(["notch", "ledger", "waveform", "diff", "pi", "cubicle", "clusters"]).optional(),
     slug: z.string().optional(),
     date: z.string().optional(),
     tags: z.array(z.string()).optional().default([]),
@@ -62,4 +65,7 @@ const unpublished = defineCollection({
   type: "content",
 });
 
-export const collections = { blog, projects, unpublished };
+/** One file, resume.json. A collection so Astro validates it and the editor gets its schema; read through src/data/resume.ts. */
+const resume = defineCollection({ type: "data", schema: resumeSchema });
+
+export const collections = { blog, projects, resume, unpublished };

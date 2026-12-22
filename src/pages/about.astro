@@ -6,6 +6,7 @@
  */
 import Plain from "@/layouts/Plain.astro";
 import PageCover from "@/components/plain/PageCover.astro";
+import Portrait from "@/components/plain/Portrait.astro";
 import { LOCATION, SITE, STATUS } from "@/data/site";
 import { profilePageSchema } from "@/lib/schema";
 import { MACHINES, NOW, NOW_UPDATED, PRINCIPLES, TIMELINE } from "@/data/about";
@@ -20,7 +21,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
 <Plain
   title="About — Phil Vishnevsky"
   ogSlug="about"
-  description="Phil Vishnevsky: software engineer, homelab tinkerer and game studio co-founder in ${LOCATION}."
+  description={`Phil Vishnevsky: software engineer, homelab tinkerer and game studio co-founder in ${LOCATION}.`}
   schema={profilePageSchema()}
 >
   <PageCover motif="timeline" seed="about" hue="violet" />
@@ -34,6 +35,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
           I co-founded, all from a desk in {LOCATION}.
         </p>
       </div>
+      <div class="me"><Portrait /></div>
       <p class="dim side">
         <span class="status"></span>{STATUS}<br />
         <a class="ink" href={SITE.resume}>resume</a>
@@ -57,12 +59,10 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
                   {t.role && <span class="dim"> · {t.role}</span>}
                 </p>
                 <p class="desc">{t.description}</p>
-                {t.links && t.links.filter((l) => l.href.startsWith("http")).length > 0 && (
+                {t.links.length > 0 && (
                   <p class="links">
-                    {t.links
-                      .filter((l) => l.href.startsWith("http"))
-                      .map((l) => (
-                        <a class="ink dim" href={l.href} target="_blank" rel="noopener">{l.label}</a>
+                    {t.links.map((l) => (
+                        <a class="ink dim" href={l.href} {...(l.href.startsWith("http") && { target: "_blank", rel: "noopener" })}>{l.label}</a>
                       ))}
                   </p>
                 )}
@@ -74,7 +74,7 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
     </section>
 
     <section>
-      <h2>now <span class="dim">· {nowUpdated}</span></h2>
+      <h2>now <span>· {nowUpdated}</span></h2>
       <div class="now">
         {
           NOW.map((g) => (
@@ -130,11 +130,22 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
   .about {
     font-size: 14px;
   }
+  .me {
+    --art-hue: var(--c-hue-violet);
+    grid-area: 1 / 2 / 3;
+    width: 15rem;
+  }
+  /* The words on the left, the portrait beside all of them. */
+  .page-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 1.5rem 3rem;
+  }
   .side {
     margin: 0;
     font-size: 13px;
     line-height: 2;
-    text-align: right;
   }
   .status {
     display: inline-block;
@@ -239,8 +250,13 @@ const nowUpdated = new Date(NOW_UPDATED).toLocaleDateString("en-US", {
     opacity: calc(1 - (1 - 0.4) * var(--fade));
   }
   @media (max-width: 640px) {
-    .side {
-      text-align: left;
+    .page-head {
+      grid-template-columns: 1fr;
+    }
+    .me {
+      grid-area: auto;
+      grid-row: 1;
+      width: 11rem;
     }
     .row {
       grid-template-columns: 1fr;

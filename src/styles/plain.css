@@ -84,6 +84,25 @@ a {
   white-space: nowrap;
 }
 
+/* First in the tab order, seen only when it has the focus. */
+.skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 1.5rem;
+  z-index: 40;
+  padding: 0.5rem 0.9rem;
+  font-size: 13px;
+  background: var(--ground);
+  border: 1px solid var(--fg-muted);
+  border-radius: var(--radius-sm);
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+#main:focus {
+  outline: none;
+}
+
 /* ── Nav ─────────────────────────────────────────────── */
 
 .nav {
@@ -121,7 +140,7 @@ html.over-cover .nav {
 .nav button {
   color: var(--fg);
   text-decoration: none;
-  opacity: calc(1 - (1 - 0.5) * var(--fade));
+  opacity: calc(1 - (1 - 0.6) * var(--fade));
   transition: opacity 150ms ease;
 }
 .nav a:hover,
@@ -137,7 +156,7 @@ html.over-cover .nav {
 .nav-host {
   position: absolute;
   left: 1.5rem;
-  opacity: calc(1 - (1 - 0.35) * var(--fade)) !important;
+  opacity: calc(1 - (1 - 0.6) * var(--fade)) !important;
 }
 .nav-host::before {
   content: "[";
@@ -308,5 +327,40 @@ html:active-view-transition-type(back)::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
+  }
+}
+
+/* On paper: the words, in black, without the furniture. */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --fg: #000;
+    --fg-muted: #444;
+    --ground: #fff;
+    --c-text: #000;
+    --c-muted: #444;
+    --fade: 0;
+  }
+  .skip,
+  .nav,
+  .cover,
+  .foot,
+  .cursor,
+  .a-back,
+  .a-foot,
+  .a-toc,
+  .codebar {
+    display: none !important;
+  }
+  .page,
+  .article {
+    max-width: none;
+    padding: 0;
+  }
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+  pre, figure, tr {
+    break-inside: avoid;
   }
 }

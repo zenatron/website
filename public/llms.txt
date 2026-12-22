@@ -1,6 +1,6 @@
 # pvi.sh — Phil Vishnevsky
 
-> Personal site of Phil Vishnevsky, a full-stack software engineer in Hartford, CT who builds servers, web apps, and games, runs a homelab at 99.99% uptime, and co-founded Underscore Games. The site carries his technical writing — practical guides on VPNs, Tailscale, self-hosting, reverse proxies, and single sign-on — and his projects. Writing feed: https://pvi.sh/rss.xml
+> Personal site of Phil Vishnevsky, a software engineer in Hartford, CT who builds servers, web apps, and games, runs a homelab at 99.99% uptime, and co-founded Underscore Games. The site carries his technical writing — practical guides on VPNs, Tailscale, self-hosting, reverse proxies, and single sign-on — and his projects. Writing feed: https://pvi.sh/rss.xml
 
 ## Pages
 
@@ -8,6 +8,9 @@
 - [Projects](https://pvi.sh/projects/): Everything Phil has built, from a self-hosted budget tracker to a Rust FLAC library manager.
 - [Writing](https://pvi.sh/blog/): Technical guides and notes, newest first.
 - [Dock](https://pvi.sh/dock/): The apps and tools Phil actually uses, and why.
+- [Photos](https://pvi.sh/photos/): Shot on iPhone, edited on iPhone and Mac.
+- [Exhibits](https://pvi.sh/exhibits/): Six full-screen pixel pieces that keep going in the visitor's browser: [bees](https://pvi.sh/bees/), [bonsai](https://pvi.sh/bonsai/), [star trails](https://pvi.sh/startrails/), a homelab [rack](https://pvi.sh/rack/), [tea](https://pvi.sh/tea/) and a lifting [platform](https://pvi.sh/platform/).
+- [Resume](https://pvi.sh/downloads/Resume_Phil_Vishnevsky.pdf): One-page PDF.
 - [Say hi](https://pvi.sh/say-hi/): Email, calendar link, and profiles — GitHub, LinkedIn, Bluesky, Ko-fi.
 
 ## Writing — homelab and networking guides
@@ -20,6 +23,7 @@
 
 ## Writing — other
 
+- [Ledger: Ask Before You Buy](https://pvi.sh/blog/building-ledger/): Why Phil built and self-hosts a household budget app with purchase requests and savings buckets.
 - [How This Blog Renders MDX](https://pvi.sh/blog/how-this-mdx-blog-works/): The Astro and MDX pipeline behind this site — what runs at build time, what ships to the browser, and why that is almost nothing.
 - [Principles](https://pvi.sh/blog/principles/): Twelve principles that guide Phil's life and work, including why you should spend real money on anything that separates you from the ground.
 
@@ -28,6 +32,7 @@
 - [Ledger](https://pvi.sh/projects/ledger/): A self-hosted budget tracker for households — SvelteKit, Bun, Postgres; live at ledger.pvi.sh.
 - [NotchApp](https://pvi.sh/projects/notchapp/): Turns the MacBook notch into a live, interactive hub — Swift, SwiftUI and Core Animation on macOS.
 - [preamble](https://pvi.sh/projects/preamble/): A terminal music-library manager for FLAC collections, written in Rust.
+- [Cubicle](https://pvi.sh/projects/cubicle/): A party card game that parodies office life, from Underscore Games; 164% funded on Kickstarter, sold at cubiclegame.com.
 - [diffl](https://pvi.sh/projects/diffl/): A browser-only file comparison tool — no upload, everything client-side.
 - [πCompress](https://pvi.sh/projects/pi-compress/): An April Fools' data compression tool that reliably makes files bigger.
 
@@ -41,4 +46,4 @@
 - GitHub: https://github.com/zenatron · LinkedIn: https://www.linkedin.com/in/philvishnevsky/ · Bluesky: https://bsky.app/profile/zenatron.bsky.social
 - Studio: Underscore Games (https://underscore.games) — games and tools for game developers.
 - Education: BS Computer Science, UNC Charlotte, 4.0 GPA.
-- Data-mining coursework posts (twelve weekly prep notes) exist at /blog/week-2-prep/ through /blog/week-12-prep/ and /blog/midterm-1-review-algorithms/; they are class notes and kept out of search indexes.
+- Coursework posts (eleven weekly data-mining prep notes and an algorithms study guide) exist at /blog/week-2-prep/ through /blog/week-12-prep/ and /blog/midterm-1-review-algorithms/; they are class notes and kept out of search indexes.

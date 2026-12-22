@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../.astro/collections/resume.schema.json",
+  "headline": "Software Engineer",
+  "experience": [
+    {
+      "kind": "work",
+      "title": "RTX",
+      "role": "Software Engineer",
+      "start": "2026",
+      "end": "present",
+      "about": "Engineering test software and tools for internal teams and external customers, in Python, Rust and TypeScript, plus faster deployment and development workflows.",
+      "bullets": [
+        "Build engineering test software and tools for internal teams and external customers in Python, Rust and TypeScript.",
+        "Improved internal processes and software deployment, and sped up the team's development workflows."
+      ]
+    },
+    {
+      "kind": "founder",
+      "title": "Underscore Games",
+      "role": "Co-founder & developer",
+      "start": "2020-05",
+      "end": "present",
+      "about": "Made Cubicle: The Improv Office Party in a Box. Took second in a startup pitch challenge for $11,000 in grants, and ran design, development and marketing, bringing cost-per-lead down 78%.",
+      "bullets": [
+        "Developed Cubicle, an improvisational office-themed party card game, reaching 164% of its Kickstarter goal.",
+        "Took second place in a competitive startup pitch competition, winning $11,000 in grants.",
+        "Ran design, development and marketing, bringing cost-per-lead down 78%."
+      ],
+      "links": [
+        { "label": "Cubicle", "href": "/projects/cubicle/" },
+        { "label": "underscore.games", "href": "https://underscore.games" }
+      ]
+    },
+    {
+      "kind": "work",
+      "title": "Shortlist",
+      "role": "Software Engineer",
+      "note": "remote",
+      "start": "2025",
+      "end": "2026",
+      "about": "SEO for client websites.",
+      "bullets": ["Improved search visibility (SEO) for client websites."]
+    },
+    {
+      "kind": "internship",
+      "title": "CEM Corporation",
+      "short": "CEM",
+      "role": "Software Engineer Intern",
+      "location": "Charlotte, NC",
+      "start": "2025",
+      "end": "2025",
+      "about": "A Rust TCP server that automates device testing across Windows, Linux and ARM, used by 30+ engineers. JSON test sequences that run 10× faster, and C++ Modbus control for stepper motors that cut manual calibration time by 95%.",
+      "bullets": [
+        "Designed and developed a Rust WebSocket and TCP server that automates device testing on Windows, Linux and ARM targets, used by 30+ engineers.",
+        "Implemented editable JSON command palettes for complex test sequences, raising test throughput 10×.",
+        "Engineered C++ Modbus control for stepper motors and absolute encoders, cutting manual calibration time by 95%.",
+        "Optimized the core C++ framework for ARM across four projects, with earlier error discovery, logging and handling."
+      ]
+    },
+    {
+      "kind": "education",
+      "title": "UNC Charlotte",
+      "formal": "University of North Carolina at Charlotte",
+      "location": "Charlotte, NC",
+      "start": "2022-08",
+      "end": "2025-05",
+      "about": "BS, Computer Science, 4.0 GPA"
+    },
+    {
+      "kind": "work",
+      "title": "Izar Wellness Institute",
+      "role": "Technical Support Specialist",
+      "note": "contract",
+      "start": "2020",
+      "end": "2022",
+      "about": "Hardware and software support for the clinic, and its equipment and security.",
+      "on": ["site"]
+    },
+    {
+      "kind": "internship",
+      "title": "Enventys Partners",
+      "role": "Computer Engineer Intern",
+      "start": "2019",
+      "end": "2019",
+      "about": "Object detection in Python and OpenCV at 99.98% accuracy, and PCB assembly and reflow for contracts over $400,000.",
+      "bullets": [
+        "Built object detection in Python and OpenCV at 99.98% accuracy, and did PCB assembly and reflow for contracts over $400,000."
+      ]
+    },
+    {
+      "kind": "milestone",
+      "title": "First lines of code",
+      "start": "2019",
+      "end": "2019",
+      "about": "Self-taught coding journey begins",
+      "on": ["site"]
+    },
+    {
+      "kind": "leadership",
+      "title": "Entrepreneurship Club, UNC Charlotte",
+      "role": "Vice President",
+      "start": "2024-08",
+      "end": "2025-05",
+      "on": ["pdf"]
+    }
+  ],
+  "projects": [
+    {
+      "slug": "notchapp",
+      "line": "Turns the MacBook notch into a live hub: search, music, calendar, files, stats and coding agents, in native Swift."
+    },
+    { "slug": "ledger", "line": "Self-hosted budget tracker for households, with spending requests, approval policies and a live demo." },
+    { "slug": "preamble", "line": "Terminal music-library manager that scans, de-duplicates and enriches a FLAC collection." },
+    { "slug": "diffl" },
+    {
+      "title": "Ninerbay",
+      "line": "Peer-to-peer marketplace for UNC Charlotte students, supporting 100+ active listings, with email-verified sign-in and image upload.",
+      "tags": ["Node.js", "MongoDB", "AWS S3"]
+    }
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["TypeScript", "Rust", "C++", "C#", "Python", "Java", "SQL", "CSS"] },
+    { "group": "Frameworks", "items": ["React", "Next.js", "SvelteKit", "Unity"] },
+    { "group": "Infrastructure", "items": ["Docker", "PostgreSQL", "Caddy", "Tailscale", "Linux"] },
+    { "group": "Areas", "items": ["Machine learning", "Data visualization", "Game development", "UX"] }
+  ]
+}

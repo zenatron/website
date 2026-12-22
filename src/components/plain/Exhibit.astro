@@ -22,12 +22,14 @@ const { name, hue } = Astro.props;
   <div class="ex-stats" aria-hidden="true" data-ex-stats data-avoid></div>
   <div class="ex-log" aria-hidden="true" data-ex-log></div>
   <header class="ex-intro" data-ex-intro>
+    <a class="ex-back" href="/exhibits/" data-avoid>← exhibits</a>
     <p class="motto" data-avoid><slot name="motto" /><span class="cursor" aria-hidden="true"></span></p>
     <div class="ex-card">
       <h1><slot name="title" /></h1>
       <p class="ex-lede"><slot name="lede" /></p>
       <p class="ex-actions"><slot name="actions" /></p>
       <p class="ex-hint"><slot name="hint" /></p>
+      <noscript><p class="ex-hint">This one is drawn by a script, so it needs JavaScript to run.</p></noscript>
       <p class="ex-goal" data-ex-goal hidden></p>
       <p class="ex-modes" role="group" aria-label="How to play">
         <button type="button" data-mode="free">free</button>
@@ -154,6 +156,16 @@ const { name, hue } = Astro.props;
     gap: 2rem;
     max-width: min(26rem, calc(100vw - 3rem));
     pointer-events: none;
+  }
+  .ex-back {
+    margin-bottom: -1.25rem;
+    font-size: 13px;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+  .ex-back:hover,
+  .ex-back:focus-visible {
+    color: var(--fg);
   }
   .ex-intro > * {
     pointer-events: auto;
@@ -337,6 +349,10 @@ const { name, hue } = Astro.props;
       right: 1.5rem;
       bottom: 1.25rem;
       gap: 0.6rem;
+    }
+    .ex-back {
+      margin-bottom: 0;
+      font-size: 12px;
     }
     .motto {
       font-size: 12px;

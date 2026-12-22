@@ -17,6 +17,7 @@ export type ProjectHue = KindHue | "ember" | "rose" | "teal";
 export const PROJECT_KIND: Record<string, { label: string; hue: KindHue } | undefined> = {
   app: { label: "app", hue: "green" },
   tool: { label: "tool", hue: "orange" },
+  game: { label: "game", hue: "blue" },
   data: { label: "coursework", hue: "violet" },
 };
 

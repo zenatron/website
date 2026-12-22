@@ -4,6 +4,8 @@
  * host on the tailnet, and the one you're on is marked `*`. Dimmed until
  * current or hovered.
  */
+import { EXHIBITS } from "@/data/exhibits";
+
 const LINKS = [
   { label: "mesh", href: "/" },
   { label: "projects", href: "/projects/" },
@@ -15,11 +17,14 @@ const LINKS = [
 
 // With or without the trailing slash (/projects and /projects/ are the same page).
 const path = Astro.url.pathname.replace(/\/?$/, "/");
-const current = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+/** An exhibit lives at the root (/tea/), but it hangs in the gallery. */
+const inGallery = EXHIBITS.some((x) => path === `/${x.slug}/`);
+const current = (href: string) =>
+  href === "/" ? path === "/" : path.startsWith(href) || (href === "/exhibits/" && inGallery);
 ---
 
 <nav class="nav" aria-label="Main" data-mesh-avoid>
-  <a class="nav-host" href="/" aria-label="Home">pvish</a>
+  <a class="nav-host" href="/" aria-label="pvish, home">pvish</a>
   <ul>
     {
       LINKS.map(({ label, href }) => (

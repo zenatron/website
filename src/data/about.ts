@@ -1,89 +1,19 @@
-/** Content for /about, lifted out of the deleted React section components. */
+/** Content for /about. The experience is in resume.json; the rest is here. */
 
-/**
- * The experience timeline, newest first, as on LinkedIn. `title` is the
- * place, `role` what Phil did there; `links` sit under the description.
- */
-export interface TimelineEntry {
-  year: string;
-  title: string;
-  /** The name where space is tight, as on the home page: "CEM". Defaults to `title`. */
-  short?: string;
-  role?: string;
-  description: string;
-  kind: "work" | "founder" | "internship" | "education" | "milestone";
-  links?: { label: string; href: string }[];
-}
+import { entriesOn, years } from "@/data/resume";
 
-export const TIMELINE: TimelineEntry[] = [
-  {
-    year: "2026–Present",
-    title: "RTX",
-    role: "Software Engineer",
-    description: "Software for internal and external customers.",
-    kind: "work",
-  },
-  {
-    year: "2020–Present",
-    title: "Underscore Games",
-    role: "Co-founder & developer",
-    description:
-      "Made Cubicle: The Improv Office Party in a Box. Took second in a startup pitch challenge for $11,000 in grants, and ran design, development and marketing, bringing cost-per-lead down 78%.",
-    kind: "founder",
-    links: [
-      { label: "underscore.games", href: "https://underscore.games" },
-      { label: "Cubicle, on the desk", href: "#setup" },
-    ],
-  },
-  {
-    year: "2025–2026",
-    title: "Shortlist",
-    role: "Software Engineer · remote",
-    description: "SEO for client websites.",
-    kind: "work",
-  },
-  {
-    year: "2025",
-    title: "CEM Corporation",
-    short: "CEM",
-    role: "Software Engineer Intern",
-    description:
-      "A Rust TCP server that automates device testing across Windows, Linux and ARM, used by 30+ engineers. JSON test sequences that run 10× faster, and C++ Modbus control for stepper motors that cut manual calibration time by 95%.",
-    kind: "internship",
-  },
-  {
-    year: "2022–2025",
-    title: "UNC Charlotte",
-    description: "BS, Computer Science, 4.0 GPA",
-    kind: "education",
-  },
-  {
-    year: "2020–2022",
-    title: "Izar Wellness Institute",
-    role: "Technical Support Specialist · contract",
-    description: "Hardware and software support for the clinic, and its equipment and security.",
-    kind: "work",
-  },
-  {
-    year: "2019",
-    title: "Enventys Partners",
-    role: "Computer Engineer Intern",
-    description:
-      "Object detection in Python and OpenCV at 99.98% accuracy, and PCB assembly and reflow for contracts over $400,000.",
-    kind: "internship",
-  },
-  {
-    year: "2019",
-    title: "First lines of code",
-    description: "Self-taught coding journey begins",
-    kind: "milestone",
-  },
-];
+/** The experience timeline, newest first, from src/content/resume/resume.json. */
+export const TIMELINE = entriesOn("site").map((e) => ({
+  ...e,
+  year: years(e),
+  role: [e.role, e.note].filter(Boolean).join(" · ") || undefined,
+  description: e.about!,
+}));
 
 /**
  * The jobs in the timeline, newest first: no school, milestones or the
  * studio. The home page introduces Phil by the first and the two before it,
- * so a new job only has to be added above.
+ * so a new job only has to be added to resume.json.
  */
 const JOBS = TIMELINE.filter((e) => e.kind === "work" || e.kind === "internship");
 export const CURRENT_JOB = JOBS[0];

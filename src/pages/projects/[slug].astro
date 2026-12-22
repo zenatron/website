@@ -78,6 +78,7 @@ const next = peers.length > 1 ? card(peers[(i + 1) % peers.length]) : null;
   description={entry.data.description}
   ogSlug={`projects/${slug}`}
   math={hasMath}
+  noindex={coursework}
   schema={creativeWorkSchema({
     name: entry.data.title,
     description: entry.data.description,
@@ -98,6 +99,7 @@ const next = peers.length > 1 ? card(peers[(i + 1) % peers.length]) : null;
       {entry.data.tagline && <p class="tagline">{entry.data.tagline}</p>}
       {entry.data.description && <p class="about">{entry.data.description}</p>}
       <p class="a-meta facts">
+        {entry.data.role && <span>{entry.data.role.toLowerCase()}</span>}
         <span>{kind}</span>
         {season(entry.data.date) && <span>{season(entry.data.date)}</span>}
         {entry.data.tags.length > 0 && <span>{entry.data.tags.join(", ")}</span>}

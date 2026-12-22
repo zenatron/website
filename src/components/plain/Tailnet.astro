@@ -40,6 +40,10 @@ import { PEERS } from "@/data/tailnet";
     opacity: calc(1 - (1 - 0.35) * var(--fade));
     pointer-events: none;
   }
+  /* Without script nothing is counted, and "0 peers" would be a lie. */
+  :global(html:not(.js)) .mesh-stats {
+    display: none;
+  }
   .mesh-log {
     position: absolute;
     right: 1.5rem;

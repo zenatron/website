@@ -25,6 +25,7 @@ function readContent(dir, prefix) {
         path: `${prefix}/${(pick("slug") ?? file.replace(/\.mdx$/, "")).toLowerCase()}/`,
         date: pick("updated") ?? pick("date"),
         series: pick("series"),
+        type: pick("type"),
       };
     });
 }
@@ -35,7 +36,7 @@ const content = [
 ];
 
 /** Coursework stays live for the class, but leaves the index and sitemap. */
-const coursework = new Set(content.filter((e) => e.series === "data-mining").map((e) => e.path));
+const coursework = new Set(content.filter((e) => e.series === "data-mining" || e.type === "data").map((e) => e.path));
 
 const lastmod = new Map(
   content

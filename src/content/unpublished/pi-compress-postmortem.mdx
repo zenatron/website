@@ -28,7 +28,7 @@ rather than data: `Pi[index] (N bytes)` for a hit, `Raw[0xHH]` for a miss.
 ## Why it can never win
 
 π only has the digits 0–9. A hex pair with a letter in it, `4a` or `8b`, can't
-be found, and that's about a third of all possible bytes. The rest are found
+be found, and that's 156 of the 256 possible bytes, or 61%. The rest are found
 at an index that is usually longer than what it replaces.
 
 {/* TODO: a real before/after: a small file, its size in, its size out. */}

@@ -1,0 +1,92 @@
+---
+title: "Ledger: Ask Before You Buy"
+date: "2026-12-21"
+readingTime: "4min"
+excerpt: "I built a budget app that makes me ask before I spend. It has stopped a few purchases, and I haven’t paid a dollar of card interest."
+tags: ["sveltekit", "self-hosted", "postgres"]
+---
+
+Every purchase in Ledger is either a request or a record, and each member's
+policy decides which, so one person checks in before anything over fifty
+dollars while another just logs things afterwards. It's SvelteKit, Bun and
+Postgres, signs in with passkeys through Pocket ID, and runs on my own server.
+
+## Why not a spreadsheet, or an app store app
+
+I started with spreadsheets. Every purchase went in by hand, and since I use
+more than one card and more than one account, keeping the sheet honest meant
+going through each of them and copying things across.
+
+I also wanted more than a record of what I'd already spent. I'm a young adult
+with a steady income for the first time, and I wanted something that would help
+me save and build toward a future, not only tell me where last month went.
+
+There are plenty of budgeting apps. I wanted one that was private, that fit the
+way I think about money, and that ran on my own server, so the data stays mine.
+
+## Requests and records
+
+It had gotten easy to spend money on things, and I wanted a chance to be kept in
+check. So Ledger lets me ask. A request goes to my partner before I buy, and it
+has stopped a few purchases of mine, things I wanted but didn't really need.
+
+Then there's the old advice to sleep on it: set a purchase aside for a few days,
+then see if you still want it. Ledger has a button for that. The purchase goes
+to sleep and comes back when the time is up, and by then I usually know.
+
+## Buckets
+
+The other half is buckets. Each one is a virtual savings account inside my real
+one: hobbies, travel, gifts for other people. They all fill at the same time, a
+little at a time, so I can see what I'm able to spend in each and what I'm still
+saving toward.
+
+It also means I treat every purchase as cash. If the money isn't in the bucket, I
+don't have it, whatever the credit limit says. I still use the cards, but I don't
+pay a dollar of interest on them. They're just agents of free cash back now.
+
+## Login without passwords
+
+Pocket ID handles who gets in, with passkeys only, so Ledger never has a password
+to store. Setting it up was quite simple. The [SSO post](/blog/sso-for-self-hosted-apps/)
+covers how the pieces fit together.
+
+## Making it feel like an iPhone app
+
+We use Ledger on our phones, usually standing in a store, so it had to feel like
+an app. It's a website that you add to your home screen. From there it opens in
+its own window, sends real notifications and shows the last pages you saw when
+there's no signal. iPhones don't offer an install button for this the way other
+phones do, so Ledger walks you through Add to Home Screen itself.
+
+The rest was small things you only notice when they're wrong. The tab bar
+drifted when a scroll kept gliding, and it sat on top of the keyboard while you
+typed, so it's now pinned in one case and hidden in the other. I even found
+a workaround that made haptics work on iPhone, then took it out the same day
+because it wasn't reliable.
+
+## Running it myself
+
+I'd like to have a good outage story here, but it's been stable and boring. It
+just works. The server has backups and redundant drives underneath it, and my
+partner uses it all the time, which is the best review it could get.
+
+## The part I couldn't solve
+
+The biggest limitation is syncing with banks and cards directly. I built it
+anyway, read-only, through [SimpleFIN](https://www.simplefin.org/), a much
+cheaper alternative to Plaid. It didn't work with some of the cards I actually
+use, like Apple Card and Walmart's newer OnePay card. Plaid costs more than I
+wanted to pay, and as far as I could tell it wouldn't have covered Apple Card
+either.
+
+So those purchases still go in by hand. It's the same chore I had with the
+spreadsheet, except now it happens at the moment I'm deciding whether to buy the
+thing, which is when I should be thinking about it.
+
+## Try it
+
+I'd love for other people to use it. There's a [live demo](https://ledger.pvi.sh)
+that needs no signup and runs in your browser on made-up data, and the
+[code is on GitHub](https://github.com/zenatron/ledger) if you want to run your
+own.
